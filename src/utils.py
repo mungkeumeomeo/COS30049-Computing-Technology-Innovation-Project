@@ -76,6 +76,7 @@ def clean_text(text: str) -> str:
     text = MENTION_RE.sub(' ', text)
     return text
 
+
 def remove_punctuation(text: str) -> str:
     if not isinstance(text, str):
         raise TypeError

@@ -36,7 +36,6 @@ fibvid['text'] = fibvid['text'].apply(clean_text)
 
 # Remove empty tweets
 fibvid = fibvid[fibvid['text'] != '']
-print(fibvid.shape)
 
 # Add text features
 stats = fibvid['text'].apply(TweetStats)
@@ -56,7 +55,6 @@ stats_df = pd.DataFrame([{
 
 } for stat in stats], index = fibvid.index)
 fibvid = pd.concat([fibvid, stats_df], axis=1)
-print(fibvid.head())
 
 # Remove punctuation
 fibvid['text'] = fibvid['text'].apply(remove_punctuation)
