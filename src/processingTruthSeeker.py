@@ -5,19 +5,19 @@ import numpy as np
 from utils import clean_text, remove_punctuation, TweetStats 
 
 #Store csv path into variable 
-TRUTHSEEKER_PATH = '../datasets-raw/truthseeker2023/truthseeker2023_features.csv'
+TRUTHSEEKER_PATH = 'datasets-raw/truthseeker2023/truthseeker2023_features.csv'
 
 #Load the dataset into pandas dataframe
 truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH)
 
 #Drop unneccessary columns : 
-dropped_columns = ['', 'BinaryNumTarget', 'statement', 'friends_count', 'favourites_count', 'statuses_count', 'listed_count', 'following', 'embeddings', 'BotScore', 'BotScoreBinary', 'cred', 'normalize_influence', 'quotes', 'replies', 'URLs', 'unique_count', 'total_count', 'ORG_percentage', 'NORP_percentage', 'GPE_percentage', 'PERSON_percentage', 'MONEY_percentage', 'DATE_percentage', 'CARDINAL_percentage', 'PERCENT_percentage', 'ORDINAL_percentage', 'FAC_percentage', 'LAW_percentage', 'PRODUCT_percentage', 'EVENT_percentage', 'TIME_percentage', 'LOC_percentage', 'WORK_OF_ART_percentage', 'QUANTITY_percentage', 'LANGUAGE_percentage', 'Word count', 'present_verbs', 'past_verbs', 'adjectives', 'adverbs', 'adpositions', 'pronouns', 'TOs', 'determiners', 'conjunctions', 'long_word_freq', 'short_word_freq']
+dropped_columns = ['BinaryNumTarget', 'statement', 'friends_count', 'favourites_count', 'statuses_count', 'listed_count', 'following', 'embeddings', 'BotScore', 'BotScoreBinary', 'cred', 'normalize_influence', 'quotes', 'replies', 'URLs', 'unique_count', 'ORG_percentage', 'NORP_percentage', 'GPE_percentage', 'PERSON_percentage', 'MONEY_percentage', 'DATE_percentage', 'CARDINAL_percentage', 'PERCENT_percentage', 'ORDINAL_percentage', 'FAC_percentage', 'LAW_percentage', 'PRODUCT_percentage', 'EVENT_percentage', 'TIME_percentage', 'LOC_percentage', 'WORK_OF_ART_percentage', 'QUANTITY_percentage', 'LANGUAGE_percentage', 'Word count', 'present_verbs', 'past_verbs', 'adjectives', 'adverbs', 'adpositions', 'pronouns', 'TOs', 'determiners', 'conjunctions', 'long_word_freq', 'short_word_freq']
 truthseeker_df = truthseeker_df.drop(columns=dropped_columns)
 
 #Rename columns : 
 truthseeker_df = truthseeker_df.rename(columns={
     'majority_target': 'truth_value',
-    'ampersand ': 'ampersands',
+    'ampersand': 'ampersands',
     'tweet': 'text',
     'favourites': 'like_count',
     'retweets': 'retweet_count',
@@ -83,3 +83,6 @@ stats_truthseeker_df = pd.DataFrame([{
 
 } for stat in stats], index = truthseeker_df.index)
 truthseeker_df = pd.concat([truthseeker_df, stats_truthseeker_df], axis=1)
+
+# Save final dataframe to CSV
+truthseeker_df.to_csv("truthseeker_clean.csv", index=False)
