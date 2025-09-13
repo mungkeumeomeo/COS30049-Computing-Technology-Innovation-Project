@@ -3,8 +3,8 @@ import numpy as np
 from utils import TweetStats, clean_text, remove_punctuation
 
 # Read in fibVID's claim_propagation.csv and user_information.csv as DataFrames
-FIBIVD_CLAIM_PROPAGATION_PATH = '../datasets-raw/fibVID/claim_propagation.csv'
-FIBVID_USER_INFO_PATH = '../datasets-raw/fibVID/user_information.csv'
+FIBIVD_CLAIM_PROPAGATION_PATH = 'datasets-raw/fibVID/claim_propagation.csv'
+FIBVID_USER_INFO_PATH = 'datasets-raw/fibVID/user_information.csv'
 claim_propagation = pd.read_csv(FIBIVD_CLAIM_PROPAGATION_PATH)
 user_info = pd.read_csv(FIBVID_USER_INFO_PATH)
 
@@ -58,3 +58,5 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 
 # Remove punctuation
 fibvid['text'] = fibvid['text'].apply(remove_punctuation)
+
+fibdiv = fibvid.to_csv('fibdiv.csv')
