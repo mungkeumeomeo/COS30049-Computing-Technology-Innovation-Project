@@ -65,4 +65,4 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 # Remove punctuation
 fibvid['text'] = fibvid['text'].apply(remove_punctuation)
 
-fibdiv = fibvid.to_csv('fibdiv.csv')
+fibdiv = fibvid.to_csv('fibdiv_clean.csv')
