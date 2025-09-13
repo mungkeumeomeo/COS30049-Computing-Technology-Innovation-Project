@@ -148,7 +148,7 @@ columns_order = [
 df = pd.concat([fibvid, truthseeker_df], axis=0, ignore_index=True)
 
 # Reorder the columns
-df = df[df['truth_value'] != 0]
+df = df[columns_order]
 
 # Debug: df = df.to_csv('datasets-processed/merged_dataset.csv') 
 
