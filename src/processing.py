@@ -24,6 +24,11 @@ user_info = user_info.rename(columns={
 
 # Merge DataFrames
 fibvid = pd.merge(claim_propagation, user_info, on='user_id')
+
+# Drop user_id after merging 2 csv files
+fibvid = fibvid.drop(columns='user_id')
+
+# Drop na text entries
 fibvid = fibvid.dropna(subset=['text'])
 
 # Convert truth_value to 0 and 1
@@ -44,6 +49,7 @@ stats_df = pd.DataFrame([{
     'total_count': stat.total_count,
     'max_word': stat.max_word,
     'min_word': stat.min_word,
+    'avg_word': stat.avg_word,
     'dots': stat.dots,
     'exclamations': stat.exclamations,
     'questions': stat.questions,
