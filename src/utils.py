@@ -1,6 +1,7 @@
 import re
 import string
 import html
+import math
 from collections import Counter
 
 URL_RE = re.compile(r'https?://\S+|www\.\S+')         # URLs
@@ -42,7 +43,7 @@ class TweetStats:
 
         total_length = 0
         max_word = 0
-        min_word = 0
+        min_word = math.inf
         for word in self.__words:
             l = len(word)
             total_length += l
