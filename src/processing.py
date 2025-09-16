@@ -160,6 +160,5 @@ df = df[columns_order]
 '''
 Continue processing data on the merged dataset
 '''
-
 # Remove punctuation
-df = df['text'].apply(remove_punctuation)
+df['text'] = df['text'].apply(remove_punctuation)
