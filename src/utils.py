@@ -32,29 +32,6 @@ class TweetStats:
     def __init__(self, text: str):
         if text is None or not isinstance(text, str):
             raise TypeError 
-        
-        # Remove all numbers
-        words_only = NUMBER_RE.sub(' ', text)
-        # Remove all mentions
-        words_only = MENTION_RE.sub(' ', words_only)
-        # Remove all hashtags
-        words_only = HASHTAG_RE.sub(' ', words_only)
-        self.__words = words_only.split()
-
-        total_length = 0
-        max_word = 0
-        min_word = math.inf
-        for word in self.__words:
-            l = len(word)
-            total_length += l
-            if l > max_word: max_word = l
-            if l < min_word: min_word = l
-
-        self.total_count = len(self.__words)
-        self.max_word = max_word if self.__words else 0
-        self.min_word = min_word if self.__words else 0
-        self.avg_word = total_length / self.total_count if self.__words else 0
-
         # Count certain characters from text
         chars = ['.', '!', '?', '&', '@', '#']
         char_counts = Counter(c for c in text if c in chars)
@@ -63,6 +40,47 @@ class TweetStats:
         )
         self.capitals = len(re.findall('[A-Z]', text))
         self.digits = len(re.findall('[0-9]', text))
+
+class WordStats:
+    def __init__(self, text: str):
+        # Remove all numbers
+        words_only = NUMBER_RE.sub(' ', text)
+        # Remove all mentions
+        words_only = MENTION_RE.sub(' ', words_only)
+        # Remove all hashtags
+        words_only = HASHTAG_RE.sub(' ', words_only)
+        self.__words = words_only.split() 
+        self.__max_word = self.__min_word = self.__avg_word = -1
+        
+    def total_count(self):
+        return len(self.__words)
+    
+    def max_word(self):
+        if self.__max_word == -1:
+            self.max_min_avg()
+        return self.__max_word
+    
+    def min_word(self):
+        if self.__max_word == -1:
+            self.max_min_avg()
+        return self.__min_word
+    
+    def avg_word(self):
+        if self.__max_word == -1:
+            self.max_min_avg()
+        return self.__avg_word
+    
+    def max_min_avg(self):
+        total_length = 0
+        max_word = 0
+        min_word = math.inf
+        for word in self.__words:
+            l = len(word)
+            total_length += l
+            if l > max_word: max_word = l
+            if l < min_word: min_word = l
+        avg_word = total_length / len(self.__words) if self.__words else 0
+        self.__max_word, self.__min_word, self.__avg_word = max_word, min_word, avg_word
 
 
 def clean_text(text: str) -> str:
@@ -75,8 +93,9 @@ def clean_text(text: str) -> str:
     text = UNICODE_QUOTES_RE.sub('', text)
     text = EMOJI_RE.sub(' ', text)
     text = MENTION_RE.sub(' ', text)
+    text = NUMBER_RE.sub(' ', text)
+    text = HASHTAG_RE.sub(' ', text)
     return text
-
 
 def remove_punctuation(text: str) -> str:
     if not isinstance(text, str):

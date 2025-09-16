@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from utils import TweetStats, clean_text, remove_punctuation
+from utils import TweetStats, WordStats, clean_text, remove_punctuation
 
 '''
 Cleaning the fibVID dataset
@@ -54,10 +54,6 @@ fibvid = fibvid.drop_duplicates(subset=['text'])
 # Add text features
 stats = fibvid['text'].apply(TweetStats)
 stats_df = pd.DataFrame([{
-    'total_count': stat.total_count,
-    'max_word': stat.max_word,
-    'min_word': stat.min_word,
-    'avg_word': stat.avg_word,
     'dots': stat.dots,
     'exclamations': stat.exclamations,
     'questions': stat.questions,
@@ -70,9 +66,14 @@ stats_df = pd.DataFrame([{
 } for stat in stats], index = fibvid.index)
 fibvid = pd.concat([fibvid, stats_df], axis=1)
 
-# Remove punctuation
-fibvid['text'] = fibvid['text'].apply(remove_punctuation)
-fibvid = fibvid[fibvid['truth_value'] != 0]
+stats = fibvid['text'].apply(WordStats)
+stats_df = pd.DataFrame([{
+    'total_count': stat.total_count(),
+    'max_word': stat.max_word(),
+    'min_word': stat.min_word(),
+    'avg_word': stat.avg_word()
+} for stat in stats], index = fibvid.index)
+fibvid = pd.concat([fibvid, stats_df], axis=1)
 
 '''
 Cleaning the TruthSeeker2023 dataset
@@ -121,11 +122,15 @@ truthseeker_df['text'] = truthseeker_df['text'].apply(clean_text)
 truthseeker_df = truthseeker_df[truthseeker_df['text'] != '']
 truthseeker_df = truthseeker_df.dropna(subset=['text'])
 
-# Remove punctuation :
-truthseeker_df['text'] = truthseeker_df['text'].apply(remove_punctuation)
-
 # Remove duplicate tweets : 
 truthseeker_df = truthseeker_df.drop_duplicates(subset=['text'])
+
+# Recalculating TruthSeeker's word count
+stats = truthseeker_df['text'].apply(WordStats)
+stats_df = pd.DataFrame([{
+    'total_count': stat.total_count(),
+} for stat in stats], index = truthseeker_df.index)
+truthseeker_df['total_count'] = stats_df
 
 # Standardizing data types :
 truthseeker_df['like_count'] = truthseeker_df['like_count'].astype('int64')
@@ -150,8 +155,14 @@ df = pd.concat([fibvid, truthseeker_df], axis=0, ignore_index=True)
 # Reorder the columns
 df = df[columns_order]
 
-# Debug: df = df.to_csv('datasets-processed/merged_dataset.csv') 
+# Debug df = df.to_csv('../datasets-processed/merged_dataset.csv') 
 
 '''
 Continue processing data on the merged dataset
 '''
+
+# Only keep tweets with a minimum word count of 5
+df = df[df['total_count'] < 5]
+
+# Remove punctuation
+df = df['text'].apply(remove_punctuation)
