@@ -1,5 +1,5 @@
 import pandas as pd
-import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
 from utils import TweetStats, WordStats, clean_text, remove_punctuation
 
 '''
@@ -160,9 +160,6 @@ df = df[columns_order]
 '''
 Continue processing data on the merged dataset
 '''
-
-# Only keep tweets with a minimum word count of 5
-df = df[df['total_count'] < 5]
 
 # Remove punctuation
 df = df['text'].apply(remove_punctuation)
