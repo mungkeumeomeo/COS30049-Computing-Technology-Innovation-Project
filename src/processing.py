@@ -1,13 +1,15 @@
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.preprocessing import StandardScaler
 from utils import TweetStats, WordStats, clean_text, remove_punctuation
+from textblob import TextBlob
 
 '''
 Cleaning the fibVID dataset
 '''
 # Read in fibVID's claim_propagation.csv and user_information.csv as DataFrames
-FIBIVD_CLAIM_PROPAGATION_PATH = '../datasets-raw/fibVID/claim_propagation.csv'
-FIBVID_USER_INFO_PATH = '../datasets-raw/fibVID/user_information.csv'
+FIBIVD_CLAIM_PROPAGATION_PATH = 'datasets-raw/fibVID/claim_propagation.csv'
+FIBVID_USER_INFO_PATH = 'datasets-raw/fibVID/user_information.csv'
 claim_propagation = pd.read_csv(FIBIVD_CLAIM_PROPAGATION_PATH)
 user_info = pd.read_csv(FIBVID_USER_INFO_PATH)
 
@@ -79,7 +81,7 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 Cleaning the TruthSeeker2023 dataset
 '''
 # Store csv path into variable 
-TRUTHSEEKER_PATH = '../datasets-raw/truthseeker2023/truthseeker2023_features.csv'
+TRUTHSEEKER_PATH = 'datasets-raw/truthseeker2023/truthseeker2023_features.csv'
 
 # Load the dataset into pandas dataframe
 truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH)
@@ -139,6 +141,7 @@ truthseeker_df['hashtags'] = truthseeker_df['hashtags'].astype('int64')
 truthseeker_df['followers_count'] = truthseeker_df['followers_count'].astype('int64')
 truthseeker_df['mentions'] = truthseeker_df['mentions'].astype('int64')
 
+
 '''
 Merge the datasets
 '''
@@ -162,3 +165,29 @@ Continue processing data on the merged dataset
 '''
 # Remove punctuation
 df['text'] = df['text'].apply(remove_punctuation)
+
+'''
+Sentiment analysis
+'''
+#(-1 = very negative, +1 = very positive)
+df['sentiment'] = df['text'].apply(lambda x: TextBlob(x).sentiment.polarity)
+
+'''
+Standardisation of numeric features
+'''
+
+numeric_cols = [
+    'like_count', 'retweet_count', 'followers_count',
+    'hashtags', 'total_count', 'max_word', 'min_word', 'avg_word',
+    'dots', 'exclamations', 'questions', 'ampersands', 'mentions',
+    'capitals', 'digits', 'sentiment'
+]
+
+#Cleaning
+df[numeric_cols] = df[numeric_cols].replace([float('inf'), float('-inf')], pd.NA)
+df = df.dropna(subset=numeric_cols) 
+
+#Standardising
+df[numeric_cols] = StandardScaler().fit_transform(df[numeric_cols])
+
+print(df.head(1).to_string())
