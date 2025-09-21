@@ -3,6 +3,11 @@ import string
 import html
 import math
 from collections import Counter
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from nltk.stem import WordNetLemmatizer
+from nltk import pos_tag
 
 URL_RE = re.compile(r'https?://\S+|www\.\S+')         # URLs
 HTML_ENTITY_RE = re.compile(r'&\w+;')                 # HTML encodings
@@ -25,8 +30,14 @@ EMOJI_RE = re.compile(
     "]+"
 )
 NUMBER_RE = re.compile(r'\b\d+[\w.]*\b') # Numerical strings e.g. 42, 420K, 67mil
-MENTION_RE = re.compile(r'@\w+')     # Twitter mentions
+MENTION_RE = re.compile(r'@\w+')         # Twitter mentions
 HASHTAG_RE = re.compile(r'#\S+')         # Hashtags
+ALPHA_RE = re.compile(r'^[a-z\s]+$')     # Lowercase alphabetical characters
+
+STOP_WORDS = set(stopwords.words('english')) # Creates a set and stores common english stop words in it 
+
+# Lemmatisation
+LEMMATIZER = WordNetLemmatizer() # Initialize the lemmatizer
 
 class TweetStats:
     def __init__(self, text: str):
@@ -93,7 +104,6 @@ def clean_text(text: str) -> str:
     text = UNICODE_QUOTES_RE.sub('', text)
     text = EMOJI_RE.sub(' ', text)
     text = MENTION_RE.sub(' ', text)
-    text = NUMBER_RE.sub(' ', text)
     text = HASHTAG_RE.sub(' ', text)
     return text
 
@@ -102,3 +112,38 @@ def remove_punctuation(text: str) -> str:
         raise TypeError
     text = text.translate(str.maketrans('', '', string.punctuation))
     return text
+
+def remove_numbers(text: str) -> str:
+    if not isinstance(text, str):
+        raise TypeError
+    text = NUMBER_RE.sub('', text)
+    return text
+
+def count_all_caps(text: str) -> int:
+    if not isinstance(text, str):
+        raise TypeError
+    return len(re.findall(r'\b[A-Z]+\b', text))
+
+def is_alpha_only(text: str) -> bool:
+    if not isinstance(text, str):
+        raise TypeError
+    return bool(ALPHA_RE.fullmatch(text))
+
+def df_tokenize(text: str) -> list[str]:
+    if not isinstance(text, str):
+            raise TypeError 
+    tokens = word_tokenize(text) #split tweets into tokens 
+    clean_tokens = [
+        t for t in tokens if t not in STOP_WORDS  # Removes stopwords
+    ]
+    return clean_tokens # Only keep words that are not stop words
+
+def tweet_with_verb(tokens: list[str]) -> bool: 
+    for token in tokens:
+        tag = pos_tag([token])[0][1]
+        if tag.startswith('V'): return True
+    return False
+
+def lemmatize_tokens(tokens): # Lemmatise a tokenised tweet    
+    lemmatized = [LEMMATIZER.lemmatize(word) for word in tokens]
+    return lemmatized

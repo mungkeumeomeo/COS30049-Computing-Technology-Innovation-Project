@@ -1,15 +1,27 @@
 import pandas as pd
+import nltk
+from utils import (
+    TweetStats, WordStats, clean_text, remove_punctuation, count_all_caps, tweet_with_verb, is_alpha_only,
+    df_tokenize, lemmatize_tokens, remove_numbers
+)
+from nltk.util import ngrams
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.preprocessing import StandardScaler
-from utils import TweetStats, WordStats, clean_text, remove_punctuation
-from textblob import TextBlob
+from scipy.sparse import hstack
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+nltk.download('punkt_tab')   # For Tokenisation
+nltk.download('stopwords')   # For removing stopwords
+nltk.download('wordnet')    # For Lemmatisation
+nltk.download('omw-1.4')     # Helps improves lemmatisation
+nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs 
 
 '''
 Cleaning the fibVID dataset
 '''
 # Read in fibVID's claim_propagation.csv and user_information.csv as DataFrames
-FIBIVD_CLAIM_PROPAGATION_PATH = 'datasets-raw/fibVID/claim_propagation.csv'
-FIBVID_USER_INFO_PATH = 'datasets-raw/fibVID/user_information.csv'
+FIBIVD_CLAIM_PROPAGATION_PATH = '../datasets-raw/fibVID/claim_propagation.csv' 
+FIBVID_USER_INFO_PATH = '../datasets-raw/fibVID/user_information.csv'
 claim_propagation = pd.read_csv(FIBIVD_CLAIM_PROPAGATION_PATH)
 user_info = pd.read_csv(FIBVID_USER_INFO_PATH)
 
@@ -81,7 +93,7 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 Cleaning the TruthSeeker2023 dataset
 '''
 # Store csv path into variable 
-TRUTHSEEKER_PATH = 'datasets-raw/truthseeker2023/truthseeker2023_features.csv'
+TRUTHSEEKER_PATH = '../datasets-raw/truthseeker2023/truthseeker2023_features.csv'
 
 # Load the dataset into pandas dataframe
 truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH)
@@ -141,7 +153,6 @@ truthseeker_df['hashtags'] = truthseeker_df['hashtags'].astype('int64')
 truthseeker_df['followers_count'] = truthseeker_df['followers_count'].astype('int64')
 truthseeker_df['mentions'] = truthseeker_df['mentions'].astype('int64')
 
-
 '''
 Merge the datasets
 '''
@@ -158,24 +169,69 @@ df = pd.concat([fibvid, truthseeker_df], axis=0, ignore_index=True)
 # Reorder the columns
 df = df[columns_order]
 
-# Debug df = df.to_csv('../datasets-processed/merged_dataset.csv') 
+# Debug: df.to_csv('../datasets-processed/merged_dataset.csv') 
 
 '''
 Continue processing data on the merged dataset
 '''
-# Remove punctuation
-df['text'] = df['text'].apply(remove_punctuation)
+df = df[df['total_count'] > 5]                               # Remove tweets with less than 5 words 
+df['text'] = df['text'].apply(remove_numbers)                # Remove numbers from tweets e.g. 60, 420k
+df['text'] = df['text'].apply(remove_punctuation)            # Remove punctuation
+df['text'] = df['text'].str.strip()                          # Remove leading/trailing whitespace
+df['text'] = df['text'].str.replace(r'\s+', ' ', regex=True) # Remove whitespaces in between
+df['all_caps_words'] = df['text'].apply(count_all_caps)      # Track all cap words, via 'all_caps_words' column 
+df['text'] = df['text'].str.lower()                          # Standardize tweets to lowercase
 
-'''
-Sentiment analysis
-'''
-#(-1 = very negative, +1 = very positive)
-df['sentiment'] = df['text'].apply(lambda x: TextBlob(x).sentiment.polarity)
+# Remove non-English tweets by keeping only those with alphabetical characters
+df = df[df['text'].apply(is_alpha_only)]
 
-'''
-Standardisation of numeric features
-'''
+# Tokenisation
+df['tokenised'] = df['text'].apply(df_tokenize) # Creates a new 'tokenised' column, which stores the token arrays 
 
+ # Remove tweets with no verbs
+df = df[df['tokenised'].apply(tweet_with_verb)]
+
+# Sentiment analysis
+# (-1 = very negative, +1 = very positive)
+sentiment_analyser = SentimentIntensityAnalyzer()
+df['sentiment'] = df['text'].apply(lambda x: sentiment_analyser.polarity_scores(x)['compound'])
+
+# Apply to lemmatised words to the 'tokenised' column
+df['tokenised'] = df['tokenised'].apply(lemmatize_tokens)
+
+# Reset index due to dropped rows
+df = df.reset_index(drop=True)
+
+df.to_csv('../datasets-processed/dataset.csv') 
+
+# Bag-of-n-grams (n=1, n=2)
+MIN_DF_UNIGRAM = 0.025
+MIN_DF_BIGRAM = 0.0025
+tokens_list = df['tokenised']
+# Use CountVectorizer with already tokenised input by rejoining the tokens
+joined_tokens = [' '.join(tokens) for tokens in tokens_list]
+vectorizer_1 = CountVectorizer(
+    analyzer='word',
+    ngram_range=(1,1),
+    min_df=MIN_DF_UNIGRAM
+)
+vectorizer_2 = CountVectorizer(
+    analyzer='word',
+    ngram_range=(2,2),
+    min_df=MIN_DF_BIGRAM
+)
+unigrams = vectorizer_1.fit_transform(joined_tokens)
+bigrams = vectorizer_2.fit_transform(joined_tokens)
+X = hstack([unigrams, bigrams])
+features = vectorizer_1.get_feature_names_out().tolist() + vectorizer_2.get_feature_names_out().tolist()
+ngrams = pd.DataFrame(X.toarray(), columns=features)
+
+ngrams.to_csv('../datasets-processed/ngrams.csv')
+
+# Code for standardising numeric features for data analysis and modeling
+# Raw data is kept in the processed dataset
+'''
+# Standardisation of numeric features
 numeric_cols = [
     'like_count', 'retweet_count', 'followers_count',
     'hashtags', 'total_count', 'max_word', 'min_word', 'avg_word',
@@ -183,11 +239,10 @@ numeric_cols = [
     'capitals', 'digits', 'sentiment'
 ]
 
-#Cleaning
+# Cleaning
 df[numeric_cols] = df[numeric_cols].replace([float('inf'), float('-inf')], pd.NA)
 df = df.dropna(subset=numeric_cols) 
 
-#Standardising
+# Standardising
 df[numeric_cols] = StandardScaler().fit_transform(df[numeric_cols])
-
-print(df.head(1).to_string())
+'''
