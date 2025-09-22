@@ -96,12 +96,12 @@ Cleaning the TruthSeeker2023 dataset
 TRUTHSEEKER_PATH = '../datasets-raw/truthseeker2023/truthseeker2023_features.csv'
 
 # Load the dataset into pandas dataframe
-truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH)
+truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH, index_col=0)
 
 # Drop unneccessary columns : 
 dropped_columns = ['BinaryNumTarget', 'statement', 'friends_count', 'favourites_count', 
                    'statuses_count', 'listed_count', 'following', 'embeddings', 'BotScore', 
-                   'BotScoreBinary', 'cred', 'normalize_influence', 'quotes', 'replies', 'Unnamed: 0', 
+                   'BotScoreBinary', 'cred', 'normalize_influence', 'quotes', 'replies', 
                    'URLs', 'unique_count', 'ORG_percentage', 'NORP_percentage', 'GPE_percentage', 
                    'PERSON_percentage', 'MONEY_percentage', 'DATE_percentage', 'CARDINAL_percentage', 
                    'PERCENT_percentage', 'ORDINAL_percentage', 'FAC_percentage', 'LAW_percentage', 
