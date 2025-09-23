@@ -124,6 +124,10 @@ truthseeker_df = truthseeker_df.rename(columns={
     'Average word length': 'avg_word'
 })
 
+# Inspecting the dataset revealed that 1 entry had an avg_word value of -1?
+# Debug: print(truthseeker_df.groupby('truth_value')['avg_word'].describe())
+truthseeker_df = truthseeker_df[truthseeker_df['avg_word'] > 0]
+
 # Convert Truth/False statements to 1/0 :
 # Original dataset: TRUE or FALSE statements only 
 # Converting to 0 = False, 1 = True
