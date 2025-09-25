@@ -1,0 +1,242 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+DATASET_PATH = '../datasets-processed/dataset.csv'
+
+df = pd.read_csv(DATASET_PATH, index_col=0)
+
+'''
+Bar charts
+'''
+# Bar chart for false vs true tweets 
+plt.figure(figsize=(6,4))  # Sets chart's size to 6 inches (width) × 4 inches (heigth)
+sns.countplot(x='truth_value', data=df) # Creates a bar chart that counts the truth_values in each row + draws one bar for each
+plt.xlabel('Truth Value (0 = False, 1 = True)') 
+plt.ylabel('Number of Tweets')
+plt.show()  #Displays the finished chart
+
+# Bar chart for tweets with vs without hashtags
+plt.figure(figsize=(6,4))
+sns.countplot(x=df['hashtags'] > 0)  # True = has hashtags, False = no hashtags
+plt.xlabel('Has Hashtags? (True = Yes, False = No)')
+plt.ylabel('Number of Tweets')
+plt.title('Tweets with vs without Hashtags')
+plt.show()
+
+# Bar chart for tweets with vs without mentions
+plt.figure(figsize=(6,4))
+sns.countplot(x=df['mentions'] > 0)  # True = has mentions, False = no mentions
+plt.xlabel('Has Mentions? (True = Yes, False = No)')
+plt.ylabel('Number of Tweets')
+plt.title('Tweets with vs without Mentions')
+plt.show()
+
+'''
+Histograms
+'''
+# Histogram for followers 
+plt.figure(figsize=(8,5)) # Sets chart's size to 8 inches (width) × 5 inches (heigth)
+sns.histplot(df['followers_count'], bins=30, kde=False) # Plots the frequency of tweets for the different ranges of follower counts - bins=30 , splits the follower counts into 30 ranges                                                      
+plt.title('Distribution of Followers Count')
+plt.xlabel('Followers Range')
+plt.ylabel('Number of Tweets')
+plt.show() 
+
+# Histogram for followers (log-transformed)
+plt.figure(figsize=(8,5))
+sns.histplot(np.log1p(df['followers_count']), bins=30, kde=False)  # converts follower counts into log scale
+plt.title('Distribution of Followers Count (Log-Transformed)')
+plt.xlabel('Log(Followers + 1)')  # Label shows the log scale
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histogram for like_count (raw)
+plt.figure(figsize=(8,5))
+sns.histplot(df['like_count'], bins=30, kde=False)
+plt.title('Distribution of Like Count')
+plt.xlabel('Likes Range')
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histogram for like_count (log-transformed)
+plt.figure(figsize=(8,5))
+sns.histplot(np.log1p(df['like_count']), bins=30, kde=False)
+plt.title('Distribution of Like Count (Log-Transformed)')
+plt.xlabel('Log(Likes + 1)')
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histogram for retweet_count (raw)
+plt.figure(figsize=(8,5))
+sns.histplot(df['retweet_count'], bins=30, kde=False)
+plt.title('Distribution of Retweet Count')
+plt.xlabel('Retweets Range')
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histogram for retweet_count (log-transformed)
+plt.figure(figsize=(8,5))
+sns.histplot(np.log1p(df['retweet_count']), bins=30, kde=False)
+plt.title('Distribution of Retweet Count (Log-Transformed)')
+plt.xlabel('Log(Retweets + 1)')
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histogram for total_count (number of words in tweet)
+plt.figure(figsize=(8,5))
+sns.histplot(df['total_count'], bins=30, kde=False)
+plt.title('Distribution of Tweet Word Count')
+plt.xlabel('Range for Number of Words')
+plt.ylabel('Number of Tweets')
+plt.show()
+
+# Histograms for word lengths: max_word, min_word, avg_word
+for col in ['max_word', 'min_word', 'avg_word']:
+    plt.figure(figsize=(8,5))
+    sns.histplot(df[col], bins=30, kde=False)
+    plt.title(f'Distribution of {col}')
+    plt.xlabel(f'{col} Length')
+    plt.ylabel('Number of Tweets')
+    plt.show()
+
+# Histograms for small numeric features: dots, exclamations, questions, ampersands, capitals, digits, mentions
+for col in ['dots', 'exclamations', 'questions', 'ampersands', 'capitals', 'digits', 'mentions']:
+    plt.figure(figsize=(8,5))
+    sns.histplot(df[col], bins=range(int(df[col].max())+2), kde=False)
+    plt.title(f'Distribution of {col}')
+    plt.xlabel(f'{col} Count')
+    plt.ylabel('Number of Tweets')
+    plt.show()
+
+'''
+Boxplots
+'''
+boxplot_cols = ['like_count', 'retweet_count', 'followers_count', 'hashtags',
+            'total_count', 'max_word', 'min_word', 'avg_word', 'dots',
+            'exclamations', 'questions', 'ampersands', 'mentions', 'capitals',
+            'digits', 'all_caps_words', 'sentiment']
+
+df_copy = df.copy()
+
+# Set up grid size (4 rows × 5 cols for 17 plots)
+n_cols = 5
+n_rows = int(np.ceil(len(boxplot_cols) / n_cols))
+
+# Log-transform features with a heavily skewed distribution
+for c in boxplot_cols:
+    if c not in ['total_count', 'sentiment']:
+        df_copy[c] = df_copy[c].apply(np.log1p)
+
+# Draw all boxplots as subplots for faster inspection
+fig, axes = plt.subplots(n_rows, n_cols, figsize=(18, 12)) 
+axes = axes.flatten() 
+for i, c in enumerate(boxplot_cols):
+    # Trim values above the 99th percentile
+    trimmed_df = df.copy()
+    threshold = trimmed_df[c].quantile(0.99)
+    trimmed_df = trimmed_df[trimmed_df[c] <= threshold]
+
+    y_label = f'log(1+{c})' if c not in ['total_count', 'sentiment'] else c
+    ax = axes[i]
+    sns.boxplot(data=trimmed_df, x='truth_value', y=c, ax=ax)
+    ax.set_title(f'{c}', fontsize=10)
+    ax.set_xlabel('Truth value')
+    ax.set_ylabel(y_label)
+
+# Hide any empty subplots
+for j in range(i + 1, len(axes)):
+    fig.delaxes(axes[j])
+plt.tight_layout()
+plt.show()
+
+'''
+Draw a boxplot for each feature for individual inspection
+for c in boxplot_cols:
+    y_label = f'log(1+{c})' if c not in ['total_count', 'sentiment'] else c
+    plt.figure(figsize=(10, 6))
+    sns.boxplot(x="truth_value", y=c, data=df_copy)  # df_copy already has log transformed cols
+    plt.title(f'{c} by truth value'); plt.suptitle('')
+    plt.xlabel('Truth value'); plt.ylabel(y_label)
+    plt.show()
+'''
+
+'''
+Scatterplots
+'''
+colours = df['truth_value'].map({0: 'red', 1: 'blue'})
+sizes = np.log1p(df['followers_count']) * 2
+
+# Retweets v Likes
+x = df['retweet_count']
+y = df['like_count']
+x_log = np.log1p(x)
+y_log = np.log1p(y)
+
+plt.figure(figsize=(10,6))
+plt.scatter(x_log, y_log, c=colours, alpha=0.1, s=sizes)
+plt.xlabel('Log(Retweets Count)')
+plt.ylabel('Log(Likes Count)')
+plt.title('Scatter Plot: Likes vs Retweets')
+plt.show()
+
+# Retweets v Followers
+x = df['retweet_count']
+y = df['followers_count']
+x_log = np.log1p(x)
+y_log = np.log1p(y)
+
+plt.figure(figsize=(10,6))
+plt.scatter(x_log, y_log, c=colours, alpha=0.1, s=sizes)
+plt.xlabel('Log(Retweets Count)')
+plt.ylabel('Log(Followers Count)')
+plt.title('Scatter Plot: Retweet vs Followers')
+plt.show()
+
+# Word count v Followers
+x = df['total_count']
+y = df['followers_count']
+y_log = np.log1p(y)
+
+plt.figure(figsize=(10,6))
+plt.scatter(x, y_log, c=colours, alpha=0.1, s=20)
+plt.xlabel('Word Count')
+plt.ylabel('Log(Followers)')
+plt.title('Scatter Plot: Word Count v Followers')
+plt.show()
+
+# Retweets v Sentiment
+x = df['sentiment']
+y = df['retweet_count']
+y_log = np.log1p(y)
+
+plt.figure(figsize=(10,6))
+plt.scatter(x, y_log, c=colours, alpha=0.1, s=sizes)
+plt.xlabel('Sentiment')
+plt.ylabel('Log(Retweets Count)')
+plt.title('Scatter Plot: Retweet vs Sentiment')
+plt.show()
+
+# Followers v Sentiment
+x = df['sentiment']
+y = df['followers_count']
+y_log = np.log1p(y)
+
+plt.figure(figsize=(10,6))
+plt.scatter(x, y_log, c=colours, alpha=0.1, s=sizes)
+plt.xlabel('Sentiment')
+plt.ylabel('Log(Followers Count)')
+plt.title('Scatter Plot: Followers vs Sentiment')
+plt.show()
+
+'''
+Correlation Heatmap
+'''
+numeric_df = df.select_dtypes(include=['int64', 'float64'])
+corr = numeric_df.corr()
+
+plt.figure(figsize=(12, 8))
+sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f", cbar=True)
+plt.title("Correlation Heatmap of Features")
+plt.show()
