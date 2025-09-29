@@ -209,8 +209,8 @@ df = df.reset_index(drop=True)
 df.to_csv('../datasets-processed/dataset.csv') 
 
 # Bag-of-n-grams (n=1, n=2)
-MIN_DF_UNIGRAM = 0.025
-MIN_DF_BIGRAM = 0.0025
+MIN_DF_UNIGRAM = 0.02
+MIN_DF_BIGRAM = 0.001
 tokens_list = df['tokenised']
 # Use CountVectorizer with already tokenised input by rejoining the tokens
 joined_tokens = [' '.join(tokens) for tokens in tokens_list]
