@@ -19,15 +19,23 @@ nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without ve
 
 
 # Path to the directory of the current script (src folder)
-SCRIPT_DIR = Path(__file__).resolve().parent
+SRC_DIR = Path(__file__).resolve().parent
+
+# Paths to fibVID data files
+FIBIVD_CLAIM_PROPAGATION_PATH = SRC_DIR.parent / 'datasets-raw' / 'fibVID' / 'claim_propagation.csv'
+FIBVID_USER_INFO_PATH = SRC_DIR.parent / 'datasets-raw' / 'fibVID' / 'user_information.csv'
+
+# Path to Truthseeker data file
+TRUTHSEEKER_PATH = SRC_DIR.parent / 'datasets-raw' / 'truthseeker2023' / 'truthseeker2023_features.csv'
+
+# Paths to save final processed dataset
+DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
+NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
 '''
 Cleaning the fibVID dataset
 '''
 # Read in fibVID's claim_propagation.csv and user_information.csv as DataFrames
-FIBIVD_CLAIM_PROPAGATION_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'fibVID' / 'claim_propagation.csv'
-FIBVID_USER_INFO_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'fibVID' / 'user_information.csv'
-
 claim_propagation = pd.read_csv(FIBIVD_CLAIM_PROPAGATION_PATH)
 user_info = pd.read_csv(FIBVID_USER_INFO_PATH)
 
@@ -98,9 +106,6 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 '''
 Cleaning the TruthSeeker2023 dataset
 '''
-# Store csv path into variable 
-TRUTHSEEKER_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'truthseeker2023' / 'truthseeker2023_features.csv'
-
 # Load the dataset into pandas dataframe
 truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH, index_col=0)
 
@@ -179,7 +184,8 @@ df = pd.concat([fibvid, truthseeker_df], axis=0, ignore_index=True)
 # Reorder the columns
 df = df[columns_order]
 
-# Debug: df.to_csv('../datasets-processed/merged_dataset.csv') 
+# MERGED_DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'merged_dataset.csv'
+# Debug: df.to_csv(MERGED_DATASET_PATH) 
 
 '''
 Continue processing data on the merged dataset
@@ -212,7 +218,7 @@ df['tokenised'] = df['tokenised'].apply(lemmatize_tokens)
 # Reset index due to dropped rows
 df = df.reset_index(drop=True)
 
-df.to_csv('../datasets-processed/dataset.csv') 
+df.to_csv(DATASET_PATH) 
 
 # Bag-of-n-grams (n=1, n=2)
 MIN_DF_UNIGRAM = 0.01
@@ -236,7 +242,7 @@ X = hstack([unigrams, bigrams])
 features = vectorizer_1.get_feature_names_out().tolist() + vectorizer_2.get_feature_names_out().tolist()
 ngrams = pd.DataFrame(X.toarray(), columns=features)
 
-ngrams.to_csv('../datasets-processed/ngrams.csv')
+ngrams.to_csv(NGRAMS_PATH)
 
 # Code for standardising numeric features for data analysis and modeling
 # Raw data is kept in the processed dataset
