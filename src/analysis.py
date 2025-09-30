@@ -2,8 +2,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+from pathlib import Path
 
-DATASET_PATH = '../datasets-processed/dataset.csv'
+# Path to the directory of the current script (src folder)
+SCRIPT_DIR = Path(__file__).resolve().parent
+# Path to the processed dataset
+DATASET_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'dataset.csv'
 
 df = pd.read_csv(DATASET_PATH, index_col=0)
 

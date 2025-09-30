@@ -9,6 +9,7 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.preprocessing import StandardScaler
 from scipy.sparse import hstack
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from pathlib import Path
 
 nltk.download('punkt_tab')   # For Tokenisation
 nltk.download('stopwords')   # For removing stopwords
@@ -16,12 +17,17 @@ nltk.download('wordnet')    # For Lemmatisation
 nltk.download('omw-1.4')     # Helps improves lemmatisation
 nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs 
 
+
+# Path to the directory of the current script (src folder)
+SCRIPT_DIR = Path(__file__).resolve().parent
+
 '''
 Cleaning the fibVID dataset
 '''
 # Read in fibVID's claim_propagation.csv and user_information.csv as DataFrames
-FIBIVD_CLAIM_PROPAGATION_PATH = '../datasets-raw/fibVID/claim_propagation.csv' 
-FIBVID_USER_INFO_PATH = '../datasets-raw/fibVID/user_information.csv'
+FIBIVD_CLAIM_PROPAGATION_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'fibVID' / 'claim_propagation.csv'
+FIBVID_USER_INFO_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'fibVID' / 'user_information.csv'
+
 claim_propagation = pd.read_csv(FIBIVD_CLAIM_PROPAGATION_PATH)
 user_info = pd.read_csv(FIBVID_USER_INFO_PATH)
 
@@ -93,7 +99,7 @@ fibvid = pd.concat([fibvid, stats_df], axis=1)
 Cleaning the TruthSeeker2023 dataset
 '''
 # Store csv path into variable 
-TRUTHSEEKER_PATH = '../datasets-raw/truthseeker2023/truthseeker2023_features.csv'
+TRUTHSEEKER_PATH = SCRIPT_DIR.parent / 'datasets-raw' / 'truthseeker2023' / 'truthseeker2023_features.csv'
 
 # Load the dataset into pandas dataframe
 truthseeker_df = pd.read_csv(TRUTHSEEKER_PATH, index_col=0)
@@ -209,7 +215,7 @@ df = df.reset_index(drop=True)
 df.to_csv('../datasets-processed/dataset.csv') 
 
 # Bag-of-n-grams (n=1, n=2)
-MIN_DF_UNIGRAM = 0.02
+MIN_DF_UNIGRAM = 0.01
 MIN_DF_BIGRAM = 0.001
 tokens_list = df['tokenised']
 # Use CountVectorizer with already tokenised input by rejoining the tokens
