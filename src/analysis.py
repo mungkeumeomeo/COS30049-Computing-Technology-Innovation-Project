@@ -2,14 +2,20 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+from sklearn import datasets
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
 from pathlib import Path
 
 # Path to the directory of the current script (src folder)
 SCRIPT_DIR = Path(__file__).resolve().parent
 # Path to the processed dataset
 DATASET_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'dataset.csv'
+NGRAM_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
 df = pd.read_csv(DATASET_PATH, index_col=0)
+ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
 
 '''
 Bar charts
@@ -243,4 +249,28 @@ corr = numeric_df.corr()
 plt.figure(figsize=(12, 8))
 sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f", cbar=True)
 plt.title("Correlation Heatmap of Features")
+plt.show()
+
+'''
+Decision Tree
+'''
+
+ngrams = ngrams.loc[df.index]
+
+X = ngrams
+y = df['truth_value']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
+
+clf = DecisionTreeClassifier(max_depth=3, random_state=0)
+clf.fit(X_train, y_train)
+
+plt.figure(figsize=(12, 8)) # Adjust figure size for better visualization
+plot_tree(clf,
+          feature_names=X.columns,
+          class_names=['False', 'True'],
+          filled=True,
+          rounded=True,
+          fontsize=10)
+plt.title("Decision Tree Visualization")
 plt.show()
