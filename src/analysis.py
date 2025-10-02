@@ -2,9 +2,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
-from sklearn import datasets
+from sklearn.cluster import DBSCAN
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
 from sklearn.tree import DecisionTreeClassifier, plot_tree
-from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from pathlib import Path
 
@@ -16,6 +18,8 @@ NGRAM_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
 df = pd.read_csv(DATASET_PATH, index_col=0)
 ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
+
+ngrams = ngrams.loc[df.index]
 
 '''
 Bar charts
@@ -273,4 +277,35 @@ plot_tree(clf,
           rounded=True,
           fontsize=10)
 plt.title("Decision Tree Visualization")
+plt.show()
+
+'''
+Clustering
+'''
+
+features = df[['mentions','hashtags','digits','followers_count',
+               'total_count','capitals','like_count','retweet_count']]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(features)
+
+#kmeans = KMeans(n_clusters=2, random_state=0)
+#clusters = kmeans.fit_predict(X_scaled)
+
+#df['cluster'] = clusters
+
+dbscan = DBSCAN(eps=0.5, min_samples=5)  # tune these params!
+labels = dbscan.fit_predict(X_scaled)
+
+df['dbscan_cluster'] = labels
+
+
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+plt.figure(figsize=(8,6))
+plt.scatter(X_pca[:,0], X_pca[:,1], c=labels, cmap='viridis', alpha=0.6)
+plt.title("KMeans Clustering (2D PCA projection)")
+plt.xlabel("PC1")
+plt.ylabel("PC2")
 plt.show()
