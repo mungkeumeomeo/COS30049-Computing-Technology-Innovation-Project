@@ -17,7 +17,6 @@ nltk.download('wordnet')    # For Lemmatisation
 nltk.download('omw-1.4')     # Helps improves lemmatisation
 nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs 
 
-
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
 
@@ -31,6 +30,7 @@ TRUTHSEEKER_PATH = SRC_DIR.parent / 'datasets-raw' / 'truthseeker2023' / 'truths
 # Paths to save final processed dataset
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
+BIGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'bigrams.csv'
 
 '''
 Cleaning the fibVID dataset
@@ -244,21 +244,8 @@ ngrams = pd.DataFrame(X.toarray(), columns=features)
 
 ngrams.to_csv(NGRAMS_PATH)
 
-# Code for standardising numeric features for data analysis and modeling
-# Raw data is kept in the processed dataset
-'''
-# Standardisation of numeric features
-numeric_cols = [
-    'like_count', 'retweet_count', 'followers_count',
-    'hashtags', 'total_count', 'max_word', 'min_word', 'avg_word',
-    'dots', 'exclamations', 'questions', 'ampersands', 'mentions',
-    'capitals', 'digits', 'sentiment'
-]
+# Export bigrams as a separate file (for visualisation purposes)
+features = vectorizer_2.get_feature_names_out().tolist()
+bigrams_df = pd.DataFrame(bigrams.toarray(), columns=features)
 
-# Cleaning
-df[numeric_cols] = df[numeric_cols].replace([float('inf'), float('-inf')], pd.NA)
-df = df.dropna(subset=numeric_cols) 
-
-# Standardising
-df[numeric_cols] = StandardScaler().fit_transform(df[numeric_cols])
-'''
+bigrams_df.to_csv(BIGRAMS_PATH)
