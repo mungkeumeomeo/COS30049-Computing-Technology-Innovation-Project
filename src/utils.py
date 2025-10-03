@@ -8,6 +8,7 @@ from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
 from nltk import pos_tag
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, classification_report
 
 URL_RE = re.compile(r'https?://\S+|www\.\S+')         # URLs
 HTML_ENTITY_RE = re.compile(r'&\w+;')                 # HTML encodings
@@ -147,3 +148,13 @@ def tweet_with_verb(tokens: list[str]) -> bool:
 def lemmatize_tokens(tokens): # Lemmatise a tokenised tweet    
     lemmatized = [LEMMATIZER.lemmatize(word) for word in tokens]
     return lemmatized
+
+def evaluate(y_test: list, y_pred:list) -> None:
+    print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}")
+    print(f"Precision: {precision_score(y_test, y_pred):.2f}")
+    print(f"Recall: {recall_score(y_test, y_pred):.2f}")
+    print(f"F1-Score: {f1_score(y_test, y_pred):.2f}")
+    print("\nConfusion Matrix:")
+    print(confusion_matrix(y_test, y_pred))
+    print("\nClassification Report:")
+    print(classification_report(y_test, y_pred))

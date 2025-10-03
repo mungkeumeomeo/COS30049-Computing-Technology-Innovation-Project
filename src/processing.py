@@ -4,9 +4,7 @@ from utils import (
     TweetStats, WordStats, clean_text, remove_punctuation, count_all_caps, tweet_with_verb, is_alpha_only,
     df_tokenize, lemmatize_tokens, remove_numbers
 )
-from nltk.util import ngrams
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.preprocessing import StandardScaler
 from scipy.sparse import hstack
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 from pathlib import Path
