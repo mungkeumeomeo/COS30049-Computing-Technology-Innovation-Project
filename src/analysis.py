@@ -2,9 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
-from sklearn import datasets
 from sklearn.tree import DecisionTreeClassifier, plot_tree
-from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from pathlib import Path
 
@@ -13,9 +11,14 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 # Path to the processed dataset
 DATASET_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAM_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'ngrams.csv'
+BIGRAMS_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'bigrams.csv'
+
+# Top N ngrams/bigrams to be plotted
+N = 25
 
 df = pd.read_csv(DATASET_PATH, index_col=0)
 ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
+bigrams = pd.read_csv(BIGRAMS_PATH, index_col=0)
 
 '''
 Bar charts
@@ -41,6 +44,64 @@ sns.countplot(x=df['mentions'] > 0)  # True = has mentions, False = no mentions
 plt.xlabel('Has Mentions? (True = Yes, False = No)')
 plt.ylabel('Number of Tweets')
 plt.title('Tweets with vs without Mentions')
+plt.show()
+
+# Bar chart of ngrams, sorted by biggest absolute difference between labels by truth value
+ngrams_df = pd.concat([ngrams, df['truth_value']], axis=1)        # Combine n-grams with truth labels
+label_counts = ngrams_df['truth_value'].value_counts()            # Count instances per label
+label_groups = ngrams_df.groupby('truth_value').sum()             # Group by label and sum n-gram frequencies
+label_groups_normalised = label_groups.div(label_counts, axis=0)  # Normalise frequencies per class
+
+# Difference between classes
+label_groups_normalised.loc['diff'] = label_groups_normalised.loc[1] - label_groups_normalised.loc[0]
+
+# Get top N ngrams by absolute difference
+top_ngrams = label_groups_normalised.loc['diff'].abs().sort_values(ascending=False).head(N).index
+
+# Prepare data for plotting
+top_ngrams_data = label_groups_normalised.loc[[0, 1], top_ngrams].transpose()
+
+x = np.arange(len(top_ngrams_data))
+width = 0.35
+fig, ax = plt.subplots(figsize=(12, 6))
+rects1 = ax.bar(x - width / 2, top_ngrams_data[True], width, label='True')
+rects2 = ax.bar(x + width / 2, top_ngrams_data[False], width, label='False')
+
+ax.set_ylabel('Relative frequency')
+ax.set_title(f'Top ${N} n-grams by relative frequency (normalised by class count)')
+ax.set_xticks(x)
+ax.set_xticklabels(top_ngrams_data.index, rotation=45, ha='right')
+ax.legend()
+plt.tight_layout()
+plt.show()
+
+# Same as above, but with bigrams only
+bigrams_df = pd.concat([bigrams, df['truth_value']], axis=1)        # Combine bigrams with truth labels
+label_counts = bigrams_df['truth_value'].value_counts()             # Count instances per label
+label_groups = bigrams_df.groupby('truth_value').sum()              # Group by label and sum bigram frequencies
+label_groups_normalised = label_groups.div(label_counts, axis=0)    # Normalise frequencies per class
+
+# Difference between classes
+label_groups_normalised.loc['diff'] = label_groups_normalised.loc[1] - label_groups_normalised.loc[0]
+
+# Get top N ngrams by absolute difference
+top_bigrams = label_groups_normalised.loc['diff'].abs().sort_values(ascending=False).head(N).index
+
+# Prepare data for plotting
+top_bigrams_data = label_groups_normalised.loc[[0, 1], top_bigrams].transpose()
+
+x = np.arange(len(top_bigrams_data))
+width = 0.35
+fig, ax = plt.subplots(figsize=(12, 6))
+rects1 = ax.bar(x - width / 2, top_bigrams_data[True], width, label='True')
+rects2 = ax.bar(x + width / 2, top_bigrams_data[False], width, label='False')
+
+ax.set_ylabel('Relative frequency')
+ax.set_title(f'Top {N} Bigrams by Absolute Difference between Classes (Normalised by Class Count)')
+ax.set_xticks(x)
+ax.set_xticklabels(top_bigrams_data.index, rotation=45, ha='right')
+ax.legend()
+plt.tight_layout()
 plt.show()
 
 '''
@@ -151,7 +212,7 @@ for i, c in enumerate(boxplot_cols):
     y_label = f'log(1+{c})' if c not in ['total_count', 'sentiment'] else c
     ax = axes[i]
     sns.boxplot(data=trimmed_df, x='truth_value', y=c, ax=ax)
-    ax.set_title(f'{c}', fontsize=10)
+    ax.set_title(f'{c} by Truth Value', fontsize=10)
     ax.set_xlabel('Truth value')
     ax.set_ylabel(y_label)
 
@@ -254,7 +315,6 @@ plt.show()
 '''
 Decision Tree
 '''
-
 ngrams = ngrams.loc[df.index]
 
 X = ngrams
