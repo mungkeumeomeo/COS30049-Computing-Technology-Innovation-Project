@@ -294,7 +294,7 @@ X_scaled = scaler.fit_transform(features)
 
 #df['cluster'] = clusters
 
-dbscan = DBSCAN(eps=0.5, min_samples=5)  # tune these params!
+dbscan = DBSCAN(eps=0.5, min_samples=5)
 labels = dbscan.fit_predict(X_scaled)
 
 df['dbscan_cluster'] = labels
@@ -302,6 +302,8 @@ df['dbscan_cluster'] = labels
 
 pca = PCA(n_components=2)
 X_pca = pca.fit_transform(X_scaled)
+
+
 
 plt.figure(figsize=(8,6))
 plt.scatter(X_pca[:,0], X_pca[:,1], c=labels, cmap='viridis', alpha=0.6)
