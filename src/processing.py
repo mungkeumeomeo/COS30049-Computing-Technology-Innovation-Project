@@ -238,12 +238,12 @@ unigrams = vectorizer_1.fit_transform(joined_tokens)
 bigrams = vectorizer_2.fit_transform(joined_tokens)
 X = hstack([unigrams, bigrams])
 features = vectorizer_1.get_feature_names_out().tolist() + vectorizer_2.get_feature_names_out().tolist()
-ngrams = pd.DataFrame(X.toarray(), columns=features)
+ngrams = pd.DataFrame(X.toarray(), columns=features, index=df.index)
 
 ngrams.to_csv(NGRAMS_PATH)
 
 # Export bigrams as a separate file (for visualisation purposes)
 features = vectorizer_2.get_feature_names_out().tolist()
-bigrams_df = pd.DataFrame(bigrams.toarray(), columns=features)
+bigrams_df = pd.DataFrame(bigrams.toarray(), columns=features, index=df.index)
 
 bigrams_df.to_csv(BIGRAMS_PATH)
