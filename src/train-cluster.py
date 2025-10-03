@@ -4,24 +4,14 @@ from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from pathlib import Path
-import nltk
-from nltk.corpus import stopwords
 
 # Path setup
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATASET_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAM_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
-nltk.download('stopwords')
-stop_words = set(stopwords.words('english'))
-
 df = pd.read_csv(DATASET_PATH, index_col=0)
 ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
-ngrams = ngrams.loc[df.index]
-
-
-ngram_cols = [col for col in ngrams.columns if col.lower() not in stop_words]
-ngrams = ngrams[ngram_cols]
 
 # Select top ngrams
 TOP_N = 10
