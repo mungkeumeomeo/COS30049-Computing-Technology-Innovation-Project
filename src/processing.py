@@ -9,12 +9,6 @@ from scipy.sparse import hstack
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 from pathlib import Path
 
-nltk.download('punkt_tab')   # For Tokenisation
-nltk.download('stopwords')   # For removing stopwords
-nltk.download('wordnet')    # For Lemmatisation
-nltk.download('omw-1.4')     # Helps improves lemmatisation
-nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs 
-
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
 
