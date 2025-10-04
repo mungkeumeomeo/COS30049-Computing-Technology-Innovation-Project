@@ -1,3 +1,4 @@
+import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -20,12 +21,15 @@ BIGRAMS_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'bigrams.csv'
 # Top N ngrams/bigrams to be plotted
 N = 25
 
-df = pd.read_csv(DATASET_PATH, index_col=0)
-ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
-bigrams = pd.read_csv(BIGRAMS_PATH, index_col=0)
+try:
+    df = pd.read_csv(DATASET_PATH, index_col=0)
+    ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
+    bigrams = pd.read_csv(BIGRAMS_PATH, index_col=0)
+except FileNotFoundError:
+    print('One or more datasets not found. Have you run processing.py?')
+    sys.exit(1)
 
-ngrams = ngrams.loc[df.index]
-
+print('yes')
 '''
 Bar charts
 '''

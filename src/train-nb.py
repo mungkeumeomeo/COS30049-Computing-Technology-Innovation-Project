@@ -1,6 +1,7 @@
 '''
 Training with Naive Bayes
 '''
+import sys
 import pandas as pd
 import numpy as np
 from scipy import sparse
@@ -23,8 +24,12 @@ SEED = 42
 # Try a lower threshold to reduce sensitivity when predicting 0
 THRESHOLD = 0.35
 
-df_features = pd.read_csv(DATASET_PATH, index_col=0)
-df_ngrams = pd.read_csv(NGRAMS_PATH, index_col=0)
+try:
+    df_features = pd.read_csv(DATASET_PATH, index_col=0)
+    df_ngrams = pd.read_csv(NGRAMS_PATH, index_col=0)
+except FileNotFoundError:
+    print('One or more datasets not found. Have you run processing.py?')
+    sys.exit(1)
 
 '''
 Train on sparse n-gram vectors only

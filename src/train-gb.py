@@ -1,6 +1,7 @@
 '''
 Training with Gradient Boosting
 '''
+import sys
 import pandas as pd
 import numpy as np
 import xgboost as xgb
@@ -15,7 +16,7 @@ from utils import evaluate
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
 
-# Paths to save final processed dataset
+# Paths to final processed dataset
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
@@ -24,9 +25,13 @@ SEED = 42
 
 THRESHOLD = 0.4
 
-# Load DataFrames
-df_features = pd.read_csv(DATASET_PATH, index_col=0)
-df_ngrams = pd.read_csv(NGRAMS_PATH, index_col=0)
+try:
+    # Load DataFrames
+    df_features = pd.read_csv(DATASET_PATH, index_col=0)
+    df_ngrams = pd.read_csv(NGRAMS_PATH, index_col=0)
+except FileNotFoundError:
+    print('One or more datasets not found. Have you run processing.py?')
+    sys.exit(1)
 
 X = df_ngrams
 y = df_features['truth_value']

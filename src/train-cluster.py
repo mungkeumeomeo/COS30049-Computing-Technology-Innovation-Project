@@ -1,3 +1,4 @@
+import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.cluster import DBSCAN
@@ -10,8 +11,12 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DATASET_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAM_PATH = SCRIPT_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
-df = pd.read_csv(DATASET_PATH, index_col=0)
-ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
+try:
+    df = pd.read_csv(DATASET_PATH, index_col=0)
+    ngrams = pd.read_csv(NGRAM_PATH, index_col=0)
+except FileNotFoundError:
+    print('One or more datasets not found. Have you run processing.py?')
+    sys.exit(1)
 
 # Select top ngrams
 TOP_N = 10
