@@ -2,13 +2,19 @@ import re
 import string
 import html
 import math
+import nltk
 from collections import Counter
-from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
 from nltk import pos_tag
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, classification_report
+
+nltk.download('punkt_tab')   # For Tokenisation
+nltk.download('stopwords')   # For removing stopwords
+nltk.download('wordnet')    # For Lemmatisation
+nltk.download('omw-1.4')     # Helps improves lemmatisation
+nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs
 
 URL_RE = re.compile(r'https?://\S+|www\.\S+')         # URLs
 HTML_ENTITY_RE = re.compile(r'&\w+;')                 # HTML encodings
