@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
+import nltk
 from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
@@ -10,6 +11,12 @@ from sklearn.cluster import KMeans
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 from sklearn.model_selection import train_test_split
 from pathlib import Path
+
+nltk.download('punkt_tab')   # For Tokenisation
+nltk.download('stopwords')   # For removing stopwords
+nltk.download('wordnet')    # For Lemmatisation
+nltk.download('omw-1.4')     # Helps improves lemmatisation
+nltk.download('averaged_perceptron_tagger_eng') # For removing tweets without verbs 
 
 # Path to the directory of the current script (src folder)
 SCRIPT_DIR = Path(__file__).resolve().parent

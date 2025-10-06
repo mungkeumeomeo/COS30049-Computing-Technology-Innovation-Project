@@ -7,7 +7,7 @@ from utils import (
 from sklearn.feature_extraction.text import CountVectorizer
 from scipy.sparse import hstack
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-from pathlib import Path 
+from pathlib import Path
 
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
