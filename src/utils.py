@@ -3,6 +3,7 @@ import string
 import html
 import math
 import nltk
+import pickle
 from collections import Counter
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
@@ -164,3 +165,7 @@ def evaluate(y_test: list, y_pred:list) -> None:
     print(confusion_matrix(y_test, y_pred))
     print("\nClassification Report:")
     print(classification_report(y_test, y_pred))
+
+def export(model, path):
+    with open(path, 'wb') as file:
+        pickle.dump(model, file)

@@ -10,14 +10,17 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from scipy.sparse import hstack
 from pathlib import Path
-from utils import evaluate
+from utils import evaluate, export
 
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
 
-# Paths to save final processed dataset
+# Path to load datasets
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'  
+
+# Path to save model (only save the best performing one)
+LOG_REG_PATH = SRC_DIR.parent / 'models' / 'log-reg.pkl'
 
 # Random state
 SEED = 42
@@ -105,3 +108,4 @@ y_probs = log_reg.predict_proba(X_test)[:, 1]
 y_pred = (y_probs >= THRESHOLD).astype(int)
 
 evaluate(y_test, y_pred)
+export(log_reg, LOG_REG_PATH)

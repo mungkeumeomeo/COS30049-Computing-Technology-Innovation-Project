@@ -2,7 +2,7 @@ import pandas as pd
 import nltk
 from utils import (
     TweetStats, WordStats, clean_text, remove_punctuation, count_all_caps, tweet_with_verb, is_alpha_only,
-    df_tokenize, lemmatize_tokens, remove_numbers
+    df_tokenize, lemmatize_tokens, remove_numbers, export
 )
 from sklearn.feature_extraction.text import CountVectorizer
 from scipy.sparse import hstack
@@ -23,6 +23,10 @@ TRUTHSEEKER_PATH = SRC_DIR.parent / 'datasets-raw' / 'truthseeker2023' / 'truths
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 BIGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'bigrams.csv'
+
+# Paths to save the n-grams vectorizers
+UNIGRAM_VECTORIZER_PATH = SRC_DIR.parent / 'vectorizers' / 'unigram-vectorizer.pkl'
+BIGRAM_VECTORIZER_PATH = SRC_DIR.parent / 'vectorizers' / 'bigram-vectorizer.pkl'
 
 '''
 Cleaning the fibVID dataset
@@ -241,3 +245,7 @@ features = vectorizer_2.get_feature_names_out().tolist()
 bigrams_df = pd.DataFrame(bigrams.toarray(), columns=features, index=df.index)
 
 bigrams_df.to_csv(BIGRAMS_PATH)
+
+# Save the n-gram vectorizers so n-gram vectors can created from user input
+export(vectorizer_1, UNIGRAM_VECTORIZER_PATH)
+export(vectorizer_2, BIGRAM_VECTORIZER_PATH)

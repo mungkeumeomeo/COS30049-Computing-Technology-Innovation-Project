@@ -11,7 +11,7 @@ from scipy import sparse
 from sklearn.preprocessing import StandardScaler
 from scipy.sparse import hstack
 from pathlib import Path
-from utils import evaluate 
+from utils import evaluate, export
 
 # Path to the directory of the current script (src folder)
 SRC_DIR = Path(__file__).resolve().parent
@@ -19,6 +19,9 @@ SRC_DIR = Path(__file__).resolve().parent
 # Paths to final processed dataset
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
+
+# Path to save the best-performing model
+XGBOOST_PATH = SRC_DIR.parent / 'models' / 'xgboost.pkl'
 
 # Random state
 SEED = 42
@@ -37,9 +40,11 @@ X = df_ngrams
 y = df_features['truth_value']
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEED)
 
+'''
+GradientBoostingClassifier
+'''
 gbc = GradientBoostingClassifier(n_estimators=500, learning_rate=0.05,
-                                 random_state=SEED, max_features=100
-                                 )
+                                 random_state=SEED, max_features=20)
 gbc.fit(X_train, y_train)
 y_probs = gbc.predict_proba(X_test)[:, 1]
 y_pred = (y_probs >= THRESHOLD).astype(int)
@@ -48,23 +53,9 @@ evaluate(y_test, y_pred)
 '''
 HistGradientBoostingClassifier
 '''
-X = df_ngrams
-y = df_features['truth_value']
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEED)
-
 hgbc = HistGradientBoostingClassifier(max_depth=None, learning_rate=0.05, random_state=SEED) 
 hgbc.fit(X_train, y_train)
 y_probs = hgbc.predict_proba(X_test)[:, 1]
-y_pred = (y_probs >= THRESHOLD).astype(int)
-evaluate(y_test, y_pred)
-
-'''
-GradientBoostingClassifier
-'''
-gbc = GradientBoostingClassifier(n_estimators=500, learning_rate=0.05,
-                                 random_state=SEED, max_features=20)
-gbc.fit(X_train, y_train)
-y_probs = gbc.predict_proba(X_test)[:, 1]
 y_pred = (y_probs >= THRESHOLD).astype(int)
 evaluate(y_test, y_pred)
 
@@ -112,3 +103,5 @@ y_probs = xgboost.predict_proba(X_test)[:, 1]
 y_pred = (y_probs >= THRESHOLD).astype(int)
 
 evaluate(y_test, y_pred)
+export(xgboost, XGBOOST_PATH)
+
