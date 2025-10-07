@@ -26,7 +26,7 @@ LOG_REG_PATH = SRC_DIR.parent / 'models' / 'log-reg.pkl'
 SEED = 42
 
 # Default = 0.5
-# Try a lower threshold to reduce sensitivity when predicting 0
+# Try a lower threshold to reduce sensitivity when predicting the 1 class
 THRESHOLD = 0.4  
 
 try:

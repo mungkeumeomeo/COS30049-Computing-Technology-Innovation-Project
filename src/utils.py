@@ -171,13 +171,12 @@ def evaluate(y_test: list, y_pred:list) -> None:
     plt.show()
 
     print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}")
-    print(f"Precision: {precision_score(y_test, y_pred):.2f}")
-    print(f"Recall: {recall_score(y_test, y_pred):.2f}")
-    print(f"F1-Score: {f1_score(y_test, y_pred):.2f}")
+    print(f"Precision: {precision_score(y_test, y_pred, pos_label=0):.2f}")
+    print(f"Recall: {recall_score(y_test, y_pred, pos_label=0):.2f}")
+    print(f"F1-Score: {f1_score(y_test, y_pred, pos_label=0):.2f}")
     print("\nConfusion Matrix:")
     print(confusion_matrix(y_test, y_pred))
-    print("\nClassification Report:")
-    print(classification_report(y_test, y_pred))
+    print('\n')
 
 def export(model, path):
     with open(path, 'wb') as file:
