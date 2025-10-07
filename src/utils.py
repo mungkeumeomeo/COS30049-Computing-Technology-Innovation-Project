@@ -4,6 +4,8 @@ import html
 import math
 import nltk
 import pickle
+import seaborn as sns
+import matplotlib.pyplot as plt
 from collections import Counter
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
@@ -157,6 +159,17 @@ def lemmatize_tokens(tokens): # Lemmatise a tokenised tweet
     return lemmatized
 
 def evaluate(y_test: list, y_pred:list) -> None:
+    # Create heatmap
+    # Comparing correct true/false values vs predicted true/false values
+    df_confusion_matrix = confusion_matrix(y_test, y_pred)
+    plt.figure(figsize=(6,4))
+
+    sns.heatmap(df_confusion_matrix, annot=True, fmt='d', cmap='Reds', xticklabels=[0,1], yticklabels=[0,1])
+    plt.title('Confusion Matrix Heatmap')
+    plt.xlabel('Predicted Value')
+    plt.ylabel('Correct Value')
+    plt.show()
+
     print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}")
     print(f"Precision: {precision_score(y_test, y_pred):.2f}")
     print(f"Recall: {recall_score(y_test, y_pred):.2f}")
