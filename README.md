@@ -47,9 +47,13 @@ To train the Multinomial Naive Bayes model, run the `train-nb.py` script with th
 ```
 python src/train-nb.py
 ```
+To train the Linear Support Vector Classification model, run the `train-svc.py` script with the following command:
+```
+python src/train-svc.py
+```
 
 #### Making predictions
-The best performing models from each category should be available in the folder `models`, saved as `log-reg.pkl`, `naive-bayes.pkl`, `xgboost.pkl`. If needed, you can regenerate these models by running the model training scripts above.
+The best performing models from each category should be available in the folder `models`, saved as `log-reg.pkl`, `naive-bayes.pkl`, `xgboost.pkl`, and `svc.pkl`. If needed, you can regenerate these models by running the model training scripts above.
 
 First, load the trained models using pickle:
 ```python
