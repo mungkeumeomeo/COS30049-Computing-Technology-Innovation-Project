@@ -146,6 +146,9 @@ sample = pd.DataFrame([{
 
 Make predictions with your chosen model:
 ```python
+# NOTE: Probabilistic classification is not directly available with the Linear SVC model
+# If using SVC, simply do prediction = model.predict(sample)
+
 # Predict the probability of the True class
 proba = model.predict_proba(sample)[:, 1]
 
@@ -157,7 +160,7 @@ print("Predicted probability:", proba[0])
 print("Predicted label:", prediction[0])
 ```
 
-Example output:
+Example output (predicted probability not applicable to SVC):
 ```
 Predicted probability: 0.666
 Predicted label: 1
