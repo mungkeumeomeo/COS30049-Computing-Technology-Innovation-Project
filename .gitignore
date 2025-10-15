@@ -2,5 +2,5 @@ env
 .venv
 .vscode
 __pycache__/
-datasets-processed/ngrams.csv
-datasets-processed/bigrams.csv
+ngrams.csv
+bigrams.csv
