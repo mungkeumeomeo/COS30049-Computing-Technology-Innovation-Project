@@ -38,6 +38,14 @@ export default function TweetForm() {
       return "Tweet text must contain actual words, not just numbers or symbols.";
     }
 
+    // Check text length constraints
+    if (text.length < 5) {
+      return "Tweet text must be at least 5 characters long.";
+    }
+    if (text.length > 280) {
+      return "Tweet text cannot exceed 280 characters.";
+    }
+
     return null; // No error
   };
 
