@@ -1,25 +1,127 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
 
-function App() {
+export default function TweetForm() {
+  const [formData, setFormData] = useState({
+    text: "",
+    followers: "",
+    likes: "",
+    retweets: "",
+  });
+
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const validateForm = () => {
+    // Trim spaces
+    const text = formData.text.trim();
+
+    // Check for empty fields
+    if (!text || !formData.followers || !formData.likes || !formData.retweets) {
+      return "All fields are required.";
+    }
+
+    // Check that numbers are positive
+    if (
+      formData.followers < 0 ||
+      formData.likes < 0 ||
+      formData.retweets < 0
+    ) {
+      return "Follower, like, and retweet counts must be positive numbers.";
+    }
+
+    // Check that text isn’t only numbers or symbols
+    if (!/[a-zA-Z]/.test(text)) {
+      return "Tweet text must contain actual words, not just numbers or symbols.";
+    }
+
+    return null; // No error
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const validationError = validateForm();
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setError("");
+    console.log("✅ Submitted Tweet Data:", formData);
+
+    // send to backend here
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ maxWidth: 400, margin: "auto", padding: 20 }}>
+      <h2>Tweet Data Entry</h2>
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: 10 }}>
+          <label>Tweet Text:</label>
+          <textarea
+            name="text"
+            value={formData.text}
+            onChange={handleChange}
+            rows={4}
+            style={{ width: "100%" }}
+            placeholder="Enter tweet text"
+            required
+          />
+        </div>
+
+        <div style={{ marginBottom: 10 }}>
+          <label>Followers:</label>
+          <input
+            type="number"
+            name="followers"
+            value={formData.followers}
+            onChange={handleChange}
+            style={{ width: "100%" }}
+            min="0"
+            required
+          />
+        </div>
+
+        <div style={{ marginBottom: 10 }}>
+          <label>Likes:</label>
+          <input
+            type="number"
+            name="likes"
+            value={formData.likes}
+            onChange={handleChange}
+            style={{ width: "100%" }}
+            min="0"
+            required
+          />
+        </div>
+
+        <div style={{ marginBottom: 10 }}>
+          <label>Retweets:</label>
+          <input
+            type="number"
+            name="retweets"
+            value={formData.retweets}
+            onChange={handleChange}
+            style={{ width: "100%" }}
+            min="0"
+            required
+          />
+        </div>
+
+        {error && (
+          <p style={{ color: "red", fontSize: "0.9rem", marginBottom: 10 }}>
+            {error}
+          </p>
+        )}
+
+        <button type="submit" style={{ width: "100%", padding: 10 }}>
+          Submit
+        </button>
+      </form>
     </div>
   );
 }
-
-export default App;
