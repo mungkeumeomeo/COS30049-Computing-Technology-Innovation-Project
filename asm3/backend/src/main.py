@@ -117,14 +117,14 @@ def predict(input: UserInput):
     features = pd.DataFrame(features_scaled, index=features.index, columns=features.columns)   
     
     # Horizontally stack into a scipy sparse matrix as model was trained on a scipy sparse matrix
-    input_df = hstack([
+    input_matrix = hstack([
         csr_matrix(features.values),
         ngrams
     ])
 
     # NOTE: Probabilistic classification is not directly available with the Linear SVC model
-    # If using SVC, simply do prediction = model.predict(input_df)
-    proba = MODEL.predict_proba(input_df)[:, 0]  # Predict the probability of the False class
+    # If using SVC, simply do prediction = model.predict(input_matrix)
+    proba = MODEL.predict_proba(input_matrix)[:, 0]  # Predict the probability of the False class
     prediction = (proba <= THRESHOLD).astype(int)  # Convert to binary prediction
 
     return {
