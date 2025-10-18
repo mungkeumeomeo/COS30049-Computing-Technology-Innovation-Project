@@ -22,6 +22,9 @@ NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 # Path to save model
 NAIVE_BAYES_PATH = SRC_DIR.parent / 'models' / 'naive-bayes.pkl'
 
+# Path to save scaler
+SCALER_PATH = SRC_DIR.parent / 'scalers' / 'minmax.pkl'
+
 # Random state
 SEED = 42
 
@@ -78,6 +81,9 @@ X_features_train, X_features_test, X_ngrams_train, X_ngrams_test, y_train, y_tes
 scaler = MinMaxScaler()
 X_features_train_scaled = scaler.fit_transform(X_features_train)
 X_features_test_scaled = scaler.transform(X_features_test)
+
+# Export scaler
+export(scaler, SCALER_PATH)
 
 # Combine scaled dense features with sparse ngrams
 X_train = hstack([sparse.csr_matrix(X_features_train_scaled), X_ngrams_train])

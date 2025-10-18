@@ -19,6 +19,9 @@ SRC_DIR = Path(__file__).resolve().parent
 DATASET_PATH = SRC_DIR.parent / 'datasets-processed' / 'dataset.csv'
 NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'  
 
+# Path to save scaler
+SCALER_PATH = SRC_DIR.parent / 'scalers' / 'standard.pkl'
+
 # Path to save model (only save the best performing one)
 LOG_REG_PATH = SRC_DIR.parent / 'models' / 'log-reg.pkl'
 
@@ -57,6 +60,9 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 scaler = StandardScaler()
 X_train = scaler.fit_transform(X_train)
 X_test = scaler.transform(X_test)
+
+# Export scaler
+export(scaler, SCALER_PATH)
     
 # Train Logistic Regression
 log_reg = LogisticRegression(random_state=SEED, max_iter=2000)

@@ -12,7 +12,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.svm import LinearSVC
 from sklearn.metrics import classification_report
 from sklearn.metrics import confusion_matrix
-from sklearn.preprocessing import MinMaxScaler
+from sklearn.preprocessing import StandardScaler
 from scipy.sparse import hstack
 from utils import evaluate, export
 
@@ -25,6 +25,9 @@ NGRAMS_PATH = SRC_DIR.parent / 'datasets-processed' / 'ngrams.csv'
 
 # Path to save model (only save the best performing one)
 SVC_PATH = SRC_DIR.parent / 'models' / 'svc.pkl'
+
+# Path to save scaler
+SCALER_PATH = SRC_DIR.parent / 'scalers' / 'standard.pkl'
 
 # Random state
 SEED = 42
@@ -53,9 +56,12 @@ X_features_train, X_features_test, X_ngrams_train, X_ngrams_test, y_train, y_tes
     X_features, X_ngrams, df_features['truth_value'], test_size=0.2, random_state=SEED)
 
 # Scale only dense features
-scaler = MinMaxScaler()
+scaler = StandardScaler()
 X_features_train_scaled = scaler.fit_transform(X_features_train)
 X_features_test_scaled = scaler.transform(X_features_test)
+
+# Export scaler
+export(scaler, SCALER_PATH)
 
 # Combine scaled dense features with sparse ngrams
 X_train = hstack([sparse.csr_matrix(X_features_train_scaled), X_ngrams_train])
