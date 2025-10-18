@@ -1,0 +1,141 @@
+import pandas as pd
+import numpy as np
+import time
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel
+from pathlib import Path
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from scipy.sparse import hstack, csr_matrix
+from utils import (load_pickle, clean_text, TweetStats, WordStats, 
+                   remove_numbers, remove_punctuation, count_all_caps,
+                   tokenize, lemmatize)
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+MODEL_PATH = BACKEND_DIR / 'models' / 'xgboost.pkl'
+UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'unigram-vectorizer.pkl'
+BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'bigram-vectorizer.pkl'
+SCALER_PATH = BACKEND_DIR / 'scalers' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
+
+MODEL = load_pickle(MODEL_PATH)
+UNIGRAM_VECTORIZER = load_pickle(UNIGRAM_VECTORIZER_PATH)
+BIGRAM_VECTORIZER = load_pickle(BIGRAM_VECTORIZER_PATH)
+SCALER = load_pickle(SCALER_PATH)
+
+SENTIMENT_ANALYZER = SentimentIntensityAnalyzer()
+
+# The dense features used to train the models
+COLUMNS = ['like_count', 'retweet_count', 'followers_count', 'hashtags', 
+            'max_word', 'min_word', 'avg_word', 'total_count', 'dots', 
+            'exclamations', 'questions', 'ampersands', 'mentions', 'capitals', 
+            'digits', 'all_caps_words', 'sentiment']
+
+THRESHOLD = 0.4  # Threshold for binary classification
+
+app = FastAPI()
+
+class UserInput(BaseModel):
+    text: str
+    like_count: int
+    retweet_count: int
+    followers_count: int
+
+# Log how long it takes for each request to process: esp important for prediction requests
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    print(f"[LOG] {request.method} {request.url.path} took {process_time:.4f} seconds")
+    return response
+
+@app.post("/predict")
+def predict(input: UserInput):
+    # Input validation: 5 <= length of text <= 280; like_count, retweet_count, followers_count >= 0
+    if (len(input.text) > 280): raise_invalid("Input 'text' is too long. Maximum 280 characters allowed.")
+    if (len(input.text) < 5): raise_invalid("Input 'text' is too short. Minimum 5 characters required.")
+
+    metadata = ['like_count', 'retweet_count', 'followers_count']
+    for m in metadata: 
+        if (getattr(input, m) < 0): raise_invalid(f"Input {m} cannot be negative.")
+        
+    # Clean text and derive the necessary features
+    input.text = clean_text(input.text)  # Clean text basic
+    tweetStats = TweetStats(input.text)  # Get .!?&@# counts, capitals, digits
+    wordStats = WordStats(input.text)    # Get total_count, max_word, min_word, avg_word
+
+    input.text = remove_numbers(remove_punctuation(input.text)).strip()  # Continue cleaning text
+
+    # Input validation: text cannot be empty after cleaning
+    if not input.text or wordStats.total_count == 0:
+        raise_invalid("Input 'text' must contain meaningful content for prediction i.e. it must contain actual" \
+                      "words, not just numbers or symbols.")
+
+    all_caps_words = count_all_caps(input.text)  # Get all_caps_words
+
+    input.text = input.text.lower()  # Convert to lowercase
+    tokens = tokenize(input.text)    # Tokenisation
+    tokens = lemmatize(tokens)       # Lemmatisation
+    sentiment = SENTIMENT_ANALYZER.polarity_scores(input.text)['compound']  # Get sentiment score
+
+    # Retrieve the same unigrams and bigrams used to train the models
+    joined_tokens = ' '.join(tokens)
+    unigrams = UNIGRAM_VECTORIZER.transform([joined_tokens])
+    bigrams = BIGRAM_VECTORIZER.transform([joined_tokens])
+
+    ngrams = hstack([unigrams, bigrams])
+
+    features = pd.DataFrame({
+        'like_count': [input.like_count],
+        'retweet_count': [input.retweet_count],
+        'followers_count': [input.followers_count],
+        'total_count': [wordStats.total_count()],
+        'max_word': [wordStats.max_word()],
+        'min_word': [wordStats.min_word()],
+        'avg_word': [wordStats.avg_word()],
+        'dots': [tweetStats.dots],
+        'exclamations': [tweetStats.exclamations],
+        'questions': [tweetStats.questions],
+        'ampersands': [tweetStats.ampersands],
+        'hashtags': [tweetStats.hashtags],
+        'mentions': [tweetStats.mentions],
+        'capitals': [tweetStats.capitals],
+        'digits': [tweetStats.digits],
+        'all_caps_words': [all_caps_words],
+        'sentiment': [sentiment]
+    })
+
+    # Log-transform heavily skewed features
+    for c in COLUMNS:
+        if c not in ['total_count', 'sentiment']:
+            features[c] = np.log1p(features[c])
+
+    features = features[COLUMNS]  # Preserve the order used while training
+
+    # Z-score scale numerical feature
+    features_scaled = SCALER.transform(features)   
+    features = pd.DataFrame(features_scaled, index=features.index, columns=features.columns)   
+    
+    # Horizontally stack into a scipy sparse matrix as model was trained on a scipy sparse matrix
+    input_df = hstack([
+        csr_matrix(features.values),
+        ngrams
+    ])
+
+    # NOTE: Probabilistic classification is not directly available with the Linear SVC model
+    # If using SVC, simply do prediction = model.predict(input_df)
+    proba = MODEL.predict_proba(input_df)[:, 0]  # Predict the probability of the False class
+    prediction = (proba <= THRESHOLD).astype(int)  # Convert to binary prediction
+
+    return {
+        'message': "Prediction successfully made",
+        'probability': float(proba[0]),
+        'label': 'false' if int(prediction[0]) == 0 else 'true'
+    }
+
+# Raise HTTP 422 Unprocessable Entity error
+def raise_invalid(msg: str):
+    raise HTTPException(
+            status_code=422,
+            detail=msg
+        )

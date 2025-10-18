@@ -64,8 +64,6 @@ with open('models/log-reg.pkl', 'rb') as file:
     model = pickle.load(file)
 ```
 
-The trained models do not take raw text or unprocessed data as input. To make predictions, you must first extract the same features used during training, including:
-
 The trained models do not take raw text or unprocessed data as input.
 To make predictions, you must first extract the same features used during training, including:
 - Text-based featuers such as:
