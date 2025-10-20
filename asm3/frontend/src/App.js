@@ -49,7 +49,7 @@ export default function TweetForm() {
     return null; // No error
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationError = validateForm();
 
@@ -61,7 +61,30 @@ export default function TweetForm() {
     setError("");
     console.log("✅ Submitted Tweet Data:", formData);
 
-    // send to backend here
+    try {
+    const response = await fetch("http://127.0.0.1:8000/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: formData.text,
+        like_count: parseInt(formData.likes),
+        retweet_count: parseInt(formData.retweets),
+        followers_count: parseInt(formData.followers),
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Backend returned an error");
+    }
+
+    const result = await response.json();
+    console.log("✅ Prediction result:", result);
+    alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
+  } catch (err) {
+    console.error("❌ Error:", err);
+    setError("Failed to contact backend.");
+  }
+
   };
 
   return (
