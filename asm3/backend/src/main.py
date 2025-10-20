@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import time
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
@@ -33,6 +34,15 @@ COLUMNS = ['like_count', 'retweet_count', 'followers_count', 'hashtags',
 THRESHOLD = 0.4  # Threshold for binary classification
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # React app URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 class UserInput(BaseModel):
     text: str
