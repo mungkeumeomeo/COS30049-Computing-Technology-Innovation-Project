@@ -43,7 +43,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 class UserInput(BaseModel):
     text: str
     like_count: int
