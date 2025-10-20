@@ -124,12 +124,14 @@ def predict(input: UserInput):
 
     # NOTE: Probabilistic classification is not directly available with the Linear SVC model
     # If using SVC, simply do prediction = model.predict(input_matrix)
-    proba = MODEL.predict_proba(input_matrix)[:, 0]  # Predict the probability of the False class
-    prediction = (proba <= THRESHOLD).astype(int)  # Convert to binary prediction
+    proba = MODEL.predict_proba(input_matrix)
+    false_proba = proba[:, 0]  # Predict the probability of the False class
+    true_proba = proba[:, 1]
+    prediction = (true_proba >= THRESHOLD).astype(int)     # Convert to binary prediction
 
     return {
         'message': "Prediction successfully made",
-        'probability': float(proba[0]),
+        'probability': float(false_proba[0]),
         'label': 'false' if int(prediction[0]) == 0 else 'true'
     }
 
