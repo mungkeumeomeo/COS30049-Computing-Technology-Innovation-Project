@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Plot from "react-plotly.js";
 
 export default function TweetForm() {
   const [formData, setFormData] = useState({
@@ -9,6 +10,17 @@ export default function TweetForm() {
   });
 
   const [error, setError] = useState("");
+  const [prediction, setPrediction] = useState(null);
+  const [sentimentData, setSentimentData] = useState([]);
+
+  // Simulate dataset for sentiment boxplot (replace with backend data if available)
+  useEffect(() => {
+    // Simulated sentiment probability data (replace with actual backend dataset)
+    const simulatedData = Array.from({ length: 3000 }, () =>
+      Math.random().toFixed(3)
+    );
+    setSentimentData(simulatedData);
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -16,15 +28,12 @@ export default function TweetForm() {
   };
 
   const validateForm = () => {
-    // Trim spaces
     const text = formData.text.trim();
 
-    // Check for empty fields
     if (!text || !formData.followers || !formData.likes || !formData.retweets) {
       return "All fields are required.";
     }
 
-    // Check that numbers are positive
     if (
       formData.followers < 0 ||
       formData.likes < 0 ||
@@ -33,20 +42,15 @@ export default function TweetForm() {
       return "Follower, like, and retweet counts must be positive numbers.";
     }
 
-    // Check that text isn’t only numbers or symbols
     if (!/[a-zA-Z]/.test(text)) {
       return "Tweet text must contain actual words, not just numbers or symbols.";
     }
 
-    // Check text length constraints
-    if (text.length < 5) {
-      return "Tweet text must be at least 5 characters long.";
-    }
-    if (text.length > 280) {
+    if (text.length < 5) return "Tweet text must be at least 5 characters long.";
+    if (text.length > 280)
       return "Tweet text cannot exceed 280 characters.";
-    }
 
-    return null; // No error
+    return null;
   };
 
   const handleSubmit = async (e) => {
@@ -62,33 +66,32 @@ export default function TweetForm() {
     console.log("✅ Submitted Tweet Data:", formData);
 
     try {
-    const response = await fetch("http://127.0.0.1:8000/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: formData.text,
-        like_count: parseInt(formData.likes),
-        retweet_count: parseInt(formData.retweets),
-        followers_count: parseInt(formData.followers),
-      }),
-    });
+      const response = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: formData.text,
+          like_count: parseInt(formData.likes),
+          retweet_count: parseInt(formData.retweets),
+          followers_count: parseInt(formData.followers),
+        }),
+      });
 
-    if (!response.ok) {
-      throw new Error("Backend returned an error");
+      if (!response.ok) throw new Error("Backend returned an error");
+
+      const result = await response.json();
+      console.log("✅ Prediction result:", result);
+
+      setPrediction(result); // Save for visualization
+      alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
+    } catch (err) {
+      console.error("❌ Error:", err);
+      setError("Failed to contact backend.");
     }
-
-    const result = await response.json();
-    console.log("✅ Prediction result:", result);
-    alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
-  } catch (err) {
-    console.error("❌ Error:", err);
-    setError("Failed to contact backend.");
-  }
-
   };
 
   return (
-    <div style={{ maxWidth: 400, margin: "auto", padding: 20 }}>
+    <div style={{ maxWidth: 600, margin: "auto", padding: 20 }}>
       <h2>Tweet Data Entry</h2>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: 10 }}>
@@ -153,6 +156,39 @@ export default function TweetForm() {
           Submit
         </button>
       </form>
+
+      {/* Sentiment Visualization */}
+      {prediction && (
+        <div style={{ marginTop: 40 }}>
+          <h3>Sentiment Probability Distribution</h3>
+          <Plot
+            data={[
+              {
+                y: sentimentData,
+                type: "box",
+                name: "Sentiment Probabilities",
+                boxpoints: "outliers",
+                marker: { color: "lightblue" },
+              },
+              {
+                y: [prediction.probability],
+                type: "scatter",
+                mode: "markers",
+                name: "Your Tweet",
+                marker: {
+                  color: prediction.label === "True" ? "green" : "red",
+                  size: 12,
+                },
+              },
+            ]}
+            layout={{
+              title: "Where Your Tweet Falls in Sentiment Distribution",
+              yaxis: { title: "Truthfulness Probability", range: [0, 1] },
+              height: 400,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

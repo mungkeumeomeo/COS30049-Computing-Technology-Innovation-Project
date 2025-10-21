@@ -186,6 +186,12 @@ df = df[columns_order]
 '''
 Continue processing data on the merged dataset
 '''
+
+# Sentiment Analysis BEFORE processing
+
+sentiment_analyser = SentimentIntensityAnalyzer()
+df['sentiment'] = df['text'].apply(lambda x: sentiment_analyser.polarity_scores(x)['compound'])
+
 df = df[df['total_count'] > 5]                               # Remove tweets with less than 5 words 
 df['text'] = df['text'].apply(remove_numbers)                # Remove numbers from tweets e.g. 60, 420k
 df['text'] = df['text'].apply(remove_punctuation)            # Remove punctuation
@@ -205,8 +211,8 @@ df = df[df['tokenised'].apply(tweet_with_verb)]
 
 # Sentiment analysis
 # (-1 = very negative, +1 = very positive)
-sentiment_analyser = SentimentIntensityAnalyzer()
-df['sentiment'] = df['text'].apply(lambda x: sentiment_analyser.polarity_scores(x)['compound'])
+# sentiment_analyser = SentimentIntensityAnalyzer()
+# df['sentiment'] = df['text'].apply(lambda x: sentiment_analyser.polarity_scores(x)['compound'])
 
 # Apply to lemmatised words to the 'tokenised' column
 df['tokenised'] = df['tokenised'].apply(lemmatize_tokens)

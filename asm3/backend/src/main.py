@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 import time
+import plotly.graph_objects as go
+import json
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -16,6 +18,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BACKEND_DIR / 'models' / 'xgboost.pkl'
 UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'unigram-vectorizer.pkl'
 BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'bigram-vectorizer.pkl'
+DATASET_PATH = BACKEND_DIR / 'dataset' / 'dataset.csv'
 SCALER_PATH = BACKEND_DIR / 'scalers' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
 
 MODEL = load_pickle(MODEL_PATH)
@@ -143,6 +146,47 @@ def predict(input: UserInput):
         'probability': float(false_proba[0]),
         'label': 'false' if int(prediction[0]) == 0 else 'true'
     }
+
+@app.post("/sentiment-visualisation")
+def sentiment_visualisation(input: UserInput):
+    """
+    Returns a Plotly JSON of sentiment distribution across dataset,
+    with the user's sentiment score plotted as a red marker.
+    """
+    # Load dataset
+    df = pd.read_csv(DATASET_PATH)
+
+    user_sentiment = SENTIMENT_ANALYZER.polarity_scores(input.text)['compound']
+
+    # Build box plot
+    fig = go.Figure()
+
+    fig.add_trace(go.Box(
+        y=df['sentiment'],
+        name="Dataset Sentiment Distribution",
+        boxmean=True,
+        marker_color='lightblue'
+    ))
+
+    # Add user’s sentiment as a red marker
+    fig.add_trace(go.Scatter(
+        x=["Dataset Sentiment Distribution"],
+        y=[user_sentiment],
+        mode="markers+text",
+        marker=dict(color="red", size=12, symbol="x"),
+        text=["Your input"],
+        textposition="top center",
+        name="User Sentiment"
+    ))
+
+    fig.update_layout(
+        title="Sentiment Distribution with User Input",
+        yaxis_title="Sentiment Score (-1 = Negative, +1 = Positive)",
+        boxmode="group"
+    )
+
+    # Return as JSON (Plotly has built-in method for this)
+    return json.loads(fig.to_json())
 
 # Raise HTTP 422 Unprocessable Entity error
 def raise_invalid(msg: str):
