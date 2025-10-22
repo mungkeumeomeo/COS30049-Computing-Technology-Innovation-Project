@@ -12,6 +12,7 @@ export default function TweetForm() {
   const [error, setError] = useState("");
   const [prediction, setPrediction] = useState(null);
   const [sentimentData, setSentimentData] = useState([]);
+  const [score, setScore] = useState(0);
 
   // Simulate dataset for sentiment boxplot (replace with backend data if available)
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function TweetForm() {
       console.log("✅ Prediction result:", result);
 
       setPrediction(result); // Save for visualization
+      setScore(result.probability * 100);
       alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
     } catch (err) {
       console.error("❌ Error:", err);
@@ -187,6 +189,36 @@ export default function TweetForm() {
               height: 400,
             }}
           />
+        </div>
+      )}
+      {/* Prediction Score Bar */}
+      {prediction && (
+        <div style={{ marginTop: 30, textAlign: "center" }}>
+          <h3>
+            Sentiment:{" "}
+            <span style={{ color: prediction.label === "positive" ? "green" : "red" }}>
+              {prediction.label.toUpperCase()}
+            </span>
+          </h3>
+          <div
+            style={{
+              height: "20px",
+              width: "100%",
+              background: "#ddd",
+              borderRadius: "10px",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                width: `${score}%`,
+                background: prediction.label === "positive" ? "limegreen" : "crimson",
+                transition: "width 0.3s ease-in-out",
+              }}
+            />
+          </div>
+          <p style={{ marginTop: 10 }}>{score}% confidence</p>
         </div>
       )}
     </div>
