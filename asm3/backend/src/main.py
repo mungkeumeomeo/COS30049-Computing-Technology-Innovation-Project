@@ -17,10 +17,10 @@ from utils import (load_pickle, clean_text, TweetStats, WordStats,
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 MODEL_PATH = BACKEND_DIR / 'models' / 'xgboost.pkl'
-UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'unigram-vectorizer.pkl'
-BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'bigram-vectorizer.pkl'
-DATASET_PATH = BACKEND_DIR / 'dataset' / 'dataset.csv'
-SCALER_PATH = BACKEND_DIR / 'scalers' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
+UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'models' / 'unigram-vectorizer.pkl'
+BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'models' / 'bigram-vectorizer.pkl'
+SCALER_PATH = BACKEND_DIR / 'models' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
+
 DATASET_PATH = BACKEND_DIR / 'datasets' / 'dataset.csv'
 METADATA_PATH = BACKEND_DIR / 'datasets' / 'metadata.csv'
 
