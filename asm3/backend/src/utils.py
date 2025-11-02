@@ -4,6 +4,7 @@ import html
 import string
 import nltk
 import math
+import logging
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
@@ -143,3 +144,8 @@ def tokenize(text: str) -> list[str]:
 def lemmatize(tokens): # Lemmatise a tokenised tweet    
     lemmatized = [LEMMATIZER.lemmatize(word) for word in tokens]
     return lemmatized
+
+def setup_logger():
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+    return logger

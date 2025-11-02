@@ -1,17 +1,18 @@
 import pandas as pd
 import numpy as np
 import time
-import plotly.graph_objects as go
 import json
+import preprocess
+import plotly.graph_objects as go
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pathlib import Path
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 from scipy.sparse import hstack, csr_matrix
 from utils import (load_pickle, clean_text, TweetStats, WordStats, 
                    remove_numbers, remove_punctuation, count_all_caps,
-                   tokenize, lemmatize)
+                   tokenize, lemmatize, setup_logger)
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,6 +21,8 @@ UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'unigram-vectorizer.pkl'
 BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'vectorizers' / 'bigram-vectorizer.pkl'
 DATASET_PATH = BACKEND_DIR / 'dataset' / 'dataset.csv'
 SCALER_PATH = BACKEND_DIR / 'scalers' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
+DATASET_PATH = BACKEND_DIR / 'datasets' / 'dataset.csv'
+METADATA_PATH = BACKEND_DIR / 'datasets' / 'metadata.csv'
 
 MODEL = load_pickle(MODEL_PATH)
 UNIGRAM_VECTORIZER = load_pickle(UNIGRAM_VECTORIZER_PATH)
@@ -36,6 +39,13 @@ COLUMNS = ['like_count', 'retweet_count', 'followers_count', 'hashtags',
 
 THRESHOLD = 0.4  # Threshold for binary classification
 
+LOGGER = setup_logger()
+
+df = pd.read_csv(DATASET_PATH)
+metadata_df = pd.read_csv(METADATA_PATH)
+
+preprocess.main()  # Run preprocess script which exports datasets for visualisations
+
 app = FastAPI()
 
 app.add_middleware(
@@ -47,10 +57,10 @@ app.add_middleware(
 )
 
 class UserInput(BaseModel):
-    text: str
-    like_count: int
-    retweet_count: int
-    followers_count: int
+    text: str = Field(..., description="Content of the tweet")
+    like_count: int = Field(..., description="Number of likes")
+    retweet_count: int = Field(..., description="Number of retweets")
+    followers_count: int = Field(..., description="Number of followers the user has")
 
 # Log how long it takes for each request to process: esp important for prediction requests
 @app.middleware("http")
@@ -58,11 +68,11 @@ async def log_requests(request: Request, call_next):
     start_time = time.time()
     response = await call_next(request)
     process_time = time.time() - start_time
-    print(f"[LOG] {request.method} {request.url.path} took {process_time:.4f} seconds")
+    LOGGER.info(f"{request.method} {request.url.path} took {process_time:.4f} seconds")
     return response
 
 @app.post("/predict")
-def predict(input: UserInput):
+async def predict(input: UserInput):
     # Input validation: 5 <= length of text <= 280; like_count, retweet_count, followers_count >= 0
     if (len(input.text) > 280): raise_invalid("Input 'text' is too long. Maximum 280 characters allowed.")
     if (len(input.text) < 5): raise_invalid("Input 'text' is too short. Minimum 5 characters required.")
@@ -147,6 +157,62 @@ def predict(input: UserInput):
         'label': 'false' if int(prediction[0]) == 0 else 'true'
     }
 
+@app.get("/data-sources")
+async def get_data_sources_data():
+    # Number of tweets in the original datasets
+    return {
+        'truthseeker': 134198,
+        'fibvid': 144741
+    }
+
+@app.get("/class-counts")
+async def get_class_counts_data():
+    # Distribution of tweets by classes
+    return {
+        'true': 76744,
+        'false': 144166
+    }
+
+@app.get("/data/{feature}") 
+async def get_metadata(feature: str):
+    metadata = metadata_df.get(feature)
+    if metadata is None: raise_invalid(f'Feature {feature} does not exist in the dataset.')
+    return {
+        'data': metadata.to_numpy().tolist(),
+        'mean': round(df[feature].mean(), 3),
+        'median': round(df[feature].median(), 3),
+    }
+
+@app.get("/ngrams/{type}/{metric}/{n}/{unit}")
+async def get_ngrams_data(type: str, metric: str, n: int, unit: str):
+    if (n < 1): raise_invalid(f"Input 'n' must be at least 1.")
+    try:
+        json_path = BACKEND_DIR / 'datasets' / f'{type}-{metric}.json'
+        # Read the requested JSON file
+        with open (json_path, 'r') as file:
+            data = json.load(file)
+        # Get the first/top N ngrams/bigrams
+        data = list(data.items())
+        if (n > len(data)): 
+            raise_invalid(f"Input 'n' exceeds the available number of entries {len(data)}.")
+        data = data[:n]
+        keys, data_0, data_1 = zip(*(
+            (key, value.get(f"0_{unit}"), value.get(f"1_{unit}"))
+            for key, value in data
+        ))
+        if any(x is None for x in data_0) or any(x is None for x in data_1):
+            raise_invalid(f"Invalid unit.")
+        return {
+            'ngrams': keys,
+            '0': data_0,
+            '1': data_1
+        }
+    except Exception as e: 
+        # Log the error if an exception occurs during JSON load
+        LOGGER.error(f"Error during ngrams data retrieval: {str(e)}")
+        # Raise an HTTP 500 Internal Server Error if data retrieval fails
+        raise HTTPException(status_code=500, detail="Internal server error")
+
 @app.post("/sentiment-visualisation")
 def sentiment_visualisation(input: UserInput):
     """
@@ -154,8 +220,6 @@ def sentiment_visualisation(input: UserInput):
     with the user's sentiment score plotted as a red marker.
     """
     # Load dataset
-    df = pd.read_csv(DATASET_PATH)
-
     user_sentiment = SENTIMENT_ANALYZER.polarity_scores(input.text)['compound']
 
     # Build box plot

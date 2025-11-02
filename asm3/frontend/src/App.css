@@ -36,3 +36,269 @@
     transform: rotate(360deg);
   }
 }
+
+* {
+  box-sizing: border-box;
+}
+
+/* Styles for the Dataset page */
+.dataset-page {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    border: 0;
+    border-bottom: 1px solid black;
+    border-radius: 0px;
+    height: auto;
+  }
+  select::picker-icon {
+    transform: scale(0.6);
+  }
+  option {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    padding-top: 3px;
+    padding-right: 0;
+    background-color: var(--light-bg-color);
+  }
+  option:hover {
+    background-color: rgb(230, 224, 213);
+  }
+  option::checkmark {
+    order: 1;
+    content: "\2713";
+    font-size: 0.5em;
+  }
+  strong {
+    font-weight: 500;
+  }
+}
+
+.dataset-page .hyperlinks {
+    color: rgb(56, 56, 196);
+}
+.dataset-page .hyperlinks::after {
+    content: '\2197';
+    font-family: serif;
+    font-size: 0.8em;
+}
+.dataset-page .hyperlinks:visited {
+    color: rgb(53, 53, 131);
+}
+.dataset-page .hyperlinks:hover {
+    color: var(--theme-red-color);
+}
+
+.dataset-intro {
+  text-align: center;
+  width: 100%;
+  padding: 0 25%;
+  font-size: 1em;
+}
+
+.dataset-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  position: relative;
+  h2 {
+    font-weight: normal;
+    font-size: 2.3em;
+    margin: 1em 0.2em 1em 1em;
+  }
+  .controls-help {
+    display: flex;
+    ul {
+      visibility: hidden;
+      margin-left: 3%;
+      margin-right: 3%;
+      padding: 1% 2%;
+      position: absolute;
+      top: 0;
+      z-index: 1;
+      border: 1px solid black;
+      background-color: var(--light-bg-color);
+      border-radius: 5px;
+      list-style-type: '>';
+    }
+    li {
+      padding-left: 5px;
+    }
+  }
+  .question-icon {
+    border: 0;
+    background-color: transparent;
+    height: fit-content;
+    img {
+      height: 1.5em;
+    }
+  } 
+  .question-icon:hover {
+    + ul {
+      visibility: visible;
+    }
+  }
+}
+
+.dataset-graphs {
+  width: 95vw;
+  display: grid;
+  grid-template-areas: 
+    "data-sources class metadata"
+    "ngrams ngrams ngrams";
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: 10px;
+  row-gap: 5%;
+  align-items: center;
+  h3 {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: normal;
+    text-align: center;
+  }
+  .small-graph p {
+    margin: 10px 2%;
+    text-align: left;
+  }
+}
+
+.small-graph {
+  height: 60vh;
+}
+
+.small-plot {
+  height: 70%;
+  width: 100%;
+  display: block;
+}
+
+.data-sources-graph {
+  grid-area: data-sources;
+}
+
+.class-counts-graph {
+  grid-area: class;
+}
+
+.metadata-graph {
+  grid-area: metadata;
+}
+
+.metadata-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  select {
+    font-size: 1.2em;
+    padding-top: 0;
+  }
+}
+
+.ngrams-graph {
+  grid-area: ngrams;
+  display: grid;
+  grid-template-areas: 
+    "graph title"
+    "graph option"
+    "graph desc";
+  grid-template-rows: auto auto 3fr;
+  grid-template-columns: 4fr 3fr;
+  height: 70vh;
+  row-gap: 10px;
+}
+
+.ngrams-title, .ngrams-option {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: 2px;
+  p {
+    margin: 0;
+  }
+}
+
+.ngrams-title {
+  grid-area: title;
+  font-size: 1.5em;
+}
+
+.ngrams-option {
+  grid-area: option;
+  font-size: 1em;
+}
+
+.ngrams-plot {
+  width: 100%;
+  height: 100%;
+  grid-area: graph;
+}
+
+.ngrams-desc {
+  grid-area: desc;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  max-height: 75%;
+  p {
+    font-size: 1em;
+    margin: 2% 0 0 5%;
+  }
+  .note {
+    font-style: italic;
+    font-size: 0.8em;
+  }
+}
+
+@media (max-width: 768px) {
+  .dataset-heading h2 {
+    font-size: 2em;
+  }
+  .dataset-heading ul {
+    font-size: 0.8em;
+  }
+  .dataset-heading .controls-help {
+    ul {
+      position: absolute;
+      top: 33%;
+      right: 5%;
+      z-index: 1;
+    }
+  }
+  .dataset-graphs {
+    display: grid;
+    grid-template-areas:
+      "data-sources"
+      "class"
+      "metadata"
+      "ngrams";
+    grid-template-columns: 1fr;
+  }
+  .ngrams-graph {
+    display: grid;
+    grid-template-areas:
+      "title"
+      "option"
+      "graph"
+      "desc";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    width: 100%;
+  }
+  .ngrams-title {
+    font-size: 1em,
+  }
+  .ngrams-option, .ngrams-desc {
+    font-size: 0.8em,
+  }
+  .ngrams-desc {
+    margin: 0;
+  }
+}
