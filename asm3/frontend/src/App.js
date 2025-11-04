@@ -66,69 +66,113 @@ function Dataset() {
 
 // Input form on home page
 function TweetForm() {
+  const MIN_TEXT_LENGTH = 5;
+  const MAX_TEXT_LENGTH = 280;
+
   const [formData, setFormData] = useState({
     text: "",
-    followers: "",
     likes: "",
     retweets: "",
+    followers: "",
   });
 
-  const [error, setError] = useState("");
   const [prediction, setPrediction] = useState(null);
   const [sentimentData, setSentimentData] = useState([]);
   const [score, setScore] = useState(0);
 
-  // Simulate dataset for sentiment boxplot (replace with backend data if available)
+  // Errors state for input validation
+  const [errors, setErrors] = useState({
+    text: "",
+    likes: "",
+    retweets: "",
+    followers: "",
+  })
+  const [submitError, setSubmitError] = useState("");
+
+  // Simulate dataset for sentiment boxplot 
   useEffect(() => {
-    // Simulated sentiment probability data (replace with actual backend dataset)
+    // Simulated sentiment probability data
     const simulatedData = Array.from({ length: 3000 }, () =>
       Math.random().toFixed(3)
     );
     setSentimentData(simulatedData);
   }, []);
 
+  // Validate as the user fills in each field
+  const validateChange = (name, value) => {
+    let error = "";
+
+    if (name === "text" && value.trim().length > MAX_TEXT_LENGTH) {
+      error = "Tweet cannot exceed 280 characters.";
+    }
+
+    if ((name === "likes" || name === "followers" || name === "retweets") && value < 0) {
+      const metricName = name.charAt(0).toUpperCase() + name.slice(1);  // Capitalise first letter
+      error =`${metricName} count must be positive numbers.`;
+    }
+
+    setErrors((prev) => ({ ...prev, [name]: error }));
+  }
+
+  // Validate after the user on blur
+  const validateBlur = (name, value) => {
+    let error = errors[name];
+
+    if (name === "text") {
+      value = value.trim();
+      if (!/[a-zA-Z]/.test(value)) {
+        error = "Tweet must contain actual words, not just numbers or symbols.";
+      }
+      if (value.length < MIN_TEXT_LENGTH) {
+        error = "Tweet must be at least 5 characters long.";
+      }
+    }
+
+    setErrors((prev) => ({ ...prev, [name]: error }));
+  }
+
+  // Validate after the user hits submit
+  const validateSubmit = (name , value) => {
+    let error = errors[name];
+    if (name === "text") { value = value.trim(); }
+    if (!value) {
+      const metricName = name.charAt(0).toUpperCase() + name.slice(1);  // Capitalise first letter
+      error = `${metricName} field is required.`;
+    }
+    return error;
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+    validateChange(name, value);
+  }
 
-  const validateForm = () => {
-    const text = formData.text.trim();
-
-    if (!text || !formData.followers || !formData.likes || !formData.retweets) {
-      return "All fields are required.";
-    }
-
-    if (
-      formData.followers < 0 ||
-      formData.likes < 0 ||
-      formData.retweets < 0
-    ) {
-      return "Follower, like, and retweet counts must be positive numbers.";
-    }
-
-    if (!/[a-zA-Z]/.test(text)) {
-      return "Tweet text must contain actual words, not just numbers or symbols.";
-    }
-
-    if (text.length < 5) return "Tweet text must be at least 5 characters long.";
-    if (text.length > 280)
-      return "Tweet text cannot exceed 280 characters.";
-
-    return null;
-  };
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    validateBlur(name, value);
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const validationError = validateForm();
 
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
+    // Create a shallow copy
+    const errorsCopy = { ...errors };
 
-    setError("");
-    console.log("✅ Submitted Tweet Data:", formData);
+    // Validate each field
+    Object.entries(formData).forEach(([name, value]) => {
+      errorsCopy[name] = validateSubmit(name, value);
+    });
+
+    setErrors(errorsCopy);
+    
+    // Do not submit values if there are any errors
+    // Check for errors in the copy state as setErrors is async -> avoid async timing issues
+    const hasErrors = Object.values(errorsCopy).some(Boolean);
+    if (hasErrors) { return; }
+
+    console.log("Submitted tweet data:", formData);
 
     try {
       const response = await fetch("http://127.0.0.1:8000/predict", {
@@ -145,16 +189,25 @@ function TweetForm() {
       if (!response.ok) throw new Error("Backend returned an error");
 
       const result = await response.json();
-      console.log("✅ Prediction result:", result);
+      console.log("Prediction result:", result);
 
       setPrediction(result); // Save for visualization
       setScore(result.probability * 100);
       alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
-    } catch (err) {
-      console.error("❌ Error:", err);
-      setError("Failed to contact backend.");
+    } 
+    catch (err) {
+      console.error("Error:", err);
+      setSubmitError("Failed to contact backend.");
     }
   };
+
+  const errorMsg = (name) => {
+    return (
+      <div className="error-msg">
+        <p>{errors[name]}</p>
+      </div>
+    )
+  }
 
   return (
     <div style={{ maxWidth: 600, margin: "auto", padding: 20 }}>
@@ -165,25 +218,13 @@ function TweetForm() {
           <textarea
             name="text"
             value={formData.text}
+            onBlur={handleBlur}
             onChange={handleChange}
             rows={4}
             style={{ width: "100%" }}
             placeholder="Enter tweet text"
-            required
           />
-        </div>
-
-        <div style={{ marginBottom: 10 }}>
-          <label>Followers:</label>
-          <input
-            type="number"
-            name="followers"
-            value={formData.followers}
-            onChange={handleChange}
-            style={{ width: "100%" }}
-            min="0"
-            required
-          />
+          {errorMsg("text")}
         </div>
 
         <div style={{ marginBottom: 10 }}>
@@ -194,9 +235,8 @@ function TweetForm() {
             value={formData.likes}
             onChange={handleChange}
             style={{ width: "100%" }}
-            min="0"
-            required
           />
+          {errorMsg("likes")}
         </div>
 
         <div style={{ marginBottom: 10 }}>
@@ -207,14 +247,25 @@ function TweetForm() {
             value={formData.retweets}
             onChange={handleChange}
             style={{ width: "100%" }}
-            min="0"
-            required
           />
+          {errorMsg("retweets")}
         </div>
 
-        {error && (
+        <div style={{ marginBottom: 10 }}>
+          <label>Followers:</label>
+          <input
+            type="number"
+            name="followers"
+            value={formData.followers}
+            onChange={handleChange}
+            style={{ width: "100%" }}
+          />
+          {errorMsg("followers")}
+        </div>
+
+        {submitError && (
           <p style={{ color: "red", fontSize: "0.9rem", marginBottom: 10 }}>
-            {error}
+            {submitError}
           </p>
         )}
 

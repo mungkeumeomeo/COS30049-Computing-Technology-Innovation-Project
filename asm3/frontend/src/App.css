@@ -41,6 +41,11 @@
   box-sizing: border-box;
 }
 
+/* Styles for the Home page */
+.error-msg {
+  color: var(--theme-red-color);
+}
+
 /* Styles for the Dataset page */
 .dataset-page {
   display: flex;
