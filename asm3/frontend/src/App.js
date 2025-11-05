@@ -15,8 +15,36 @@ const chartFont = { family: 'Newsreader, Baskerville, serif' }
 // Total number of tweets (to include in the descriptions)
 const tweetsCount = "220,910"
 
-function App() {
-  return Home();
+// Error boundary to display fallback UI incase of an error
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.log(error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <h1 className="error-msg">Something went wrong.</h1>;
+    }
+
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      Home();
+    </ErrorBoundary>
+  )
 }
 
 // Home page
@@ -795,5 +823,3 @@ function NgramsGraph() {
   
   return ngramsGraph;
 }
-
-export default App;
