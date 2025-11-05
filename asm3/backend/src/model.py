@@ -89,7 +89,7 @@ class MisinformationDetectionModel:
 
         export(self.model, XGBOOST_PATH)   
         
-    def predic_proba(self, text: str, likes: int, retweets: int, followers: int):
+    def predict_proba(self, text: str, likes: int, retweets: int, followers: int):
         # Clean text and derive the necessary features
         text = clean_text(text)  # Clean text basic
         tweetStats = TweetStats(text)  # Get .!?&@# counts, capitals, digits
@@ -100,9 +100,9 @@ class MisinformationDetectionModel:
         all_caps_words = count_all_caps(text)  # Get all_caps_words
 
         text = text.lower()  # Convert to lowercase
-        tokens = tokenize(input.text)    # Tokenisation
+        tokens = tokenize(text)    # Tokenisation
         tokens = lemmatize(tokens)       # Lemmatisation
-        sentiment = sentiment_analyzer.polarity_scores(input.text)['compound']  # Get sentiment score
+        sentiment = sentiment_analyzer.polarity_scores(text)['compound']  # Get sentiment score
 
         # Retrieve the same unigrams and bigrams used to train the models
         joined_tokens = ' '.join(tokens)

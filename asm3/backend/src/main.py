@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import time
 import json
-import preprocess  # Export datasets for visualisation
+# import preprocess  # Export datasets for visualisation
 import plotly.graph_objects as go
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -77,7 +77,7 @@ async def predict(input: UserInput):
         raise_invalid("Input 'text' must contain meaningful content for prediction i.e. it must contain actual" \
                       "words, not just numbers or symbols.")
 
-    proba = model.predict(input.text, input.like_count, input.retweet_count, input.followers_count, )
+    proba = model.predict_proba(input.text, input.like_count, input.retweet_count, input.followers_count )
     false_proba = proba[:, 0]  # Predict the probability of the False class
     true_proba = proba[:, 1]
     prediction = (true_proba >= THRESHOLD).astype(int)     # Convert to binary prediction

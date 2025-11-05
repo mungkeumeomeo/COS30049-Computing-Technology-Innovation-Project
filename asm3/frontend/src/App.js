@@ -42,7 +42,7 @@ class ErrorBoundary extends React.Component {
 export default function App() {
   return (
     <ErrorBoundary>
-      Home();
+      <Home/>
     </ErrorBoundary>
   )
 }
@@ -81,10 +81,10 @@ function Dataset() {
       {intro}
       {heading}
       <div className="dataset-graphs">
-        {DataSourcesGraph()}
-        {ClassCountsGraph()}
-        {MetadataGraph()}
-        {NgramsGraph()}
+        <DataSourcesGraph/>
+        <ClassCountsGraph/>
+        <MetadataGraph/>
+        <NgramsGraph/>
       </div>
     </div>
   )
@@ -222,6 +222,8 @@ function TweetForm() {
       setPrediction(result); // Save for visualization
       setScore(result.probability * 100);
       alert(`Prediction: ${result.label} (p=${result.probability.toFixed(3)})`);
+
+      setSubmitError("");
     } 
     catch (err) {
       console.error("Error:", err);
