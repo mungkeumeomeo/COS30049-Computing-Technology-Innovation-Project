@@ -4,16 +4,8 @@ Dataset Page
 
 import React, { useEffect, useState, useRef } from "react";
 import Plot from "react-plotly.js";
+import { chartBlueColor, chartGoldColor, mainBackgroundColor, chartTealColor, chartOrangeColor, chartFont } from "./theme";
 import questionIcon from './assets/images/question.png';
-
-// Get theme colours from computed styles
-const rootStyles = getComputedStyle(document.documentElement);
-const mainBackgroundColor = rootStyles.getPropertyValue('--main-bg-color');
-const chartOrangeColor = rootStyles.getPropertyValue('--chart-orange-color')
-const chartTealColor = rootStyles.getPropertyValue('--chart-teal-color')
-const chartBlueColor = rootStyles.getPropertyValue('--chart-blue-color')
-const chartGoldColor = rootStyles.getPropertyValue('--chart-gold-color')
-const chartFont = { family: 'Newsreader, Baskerville, serif' }
 
 // Total number of tweets (to include in the descriptions)
 const tweetsCount = "220,910"

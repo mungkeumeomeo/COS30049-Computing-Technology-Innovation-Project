@@ -3,6 +3,7 @@ Home Page
 */
 
 import React, { useEffect, useState } from "react";
+import { mainBackgroundColor, chartFont, themeRedColor, chartBlueColor } from "./theme";
 import Plot from "react-plotly.js";
 
 export default function Home() {
@@ -22,7 +23,6 @@ function TweetForm() {
   });
 
   const [prediction, setPrediction] = useState(null);
-  const [sentimentData, setSentimentData] = useState([]);
   const [score, setScore] = useState(0);
 
   // Errors state for input validation
@@ -34,14 +34,7 @@ function TweetForm() {
   })
   const [submitError, setSubmitError] = useState("");
 
-  // Simulate dataset for sentiment boxplot 
-  useEffect(() => {
-    // Simulated sentiment probability data
-    const simulatedData = Array.from({ length: 3000 }, () =>
-      Math.random().toFixed(3)
-    );
-    setSentimentData(simulatedData);
-  }, []);
+  const [isLoading, setLoading] = useState(false);
 
   // Validate as the user fills in each field
   const validateChange = (name, value) => {
@@ -120,7 +113,8 @@ function TweetForm() {
     console.log("Submitted tweet data:", formData);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/predict", {
+        setLoading(true);
+        const response = await fetch("http://127.0.0.1:8000/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -131,8 +125,23 @@ function TweetForm() {
         }),
       });
 
-      if (!response.ok) throw new Error("Backend returned an error");
+      setLoading(false);
 
+      if (!response.ok) {
+        const errorData = await response.json();
+        if (response.status === 422) {
+            setSubmitError("Invalid input format.");
+        } 
+        else if (response.status === 500) {
+            setSubmitError("Server error, please retry.");
+        }
+        else {
+            setSubmitError(errorData.detail || "An unexpected error occurred.");
+        }
+        throw new Error("Backend returned an error.")
+      }
+
+      setSubmitError("");
       const result = await response.json();
       console.log("Prediction result:", result);
 
@@ -221,43 +230,106 @@ function TweetForm() {
         </button>
       </form>
 
+      {isLoading && (
+        <LoadingText text="Generating prediction" className="loading-text"/>
+      )}
+
       {/* Visualisations */}
-      {prediction && SentimentGraph(prediction, sentimentData)}
+      {prediction && (<SentimentGraph text={formData.text} prediction={prediction} />)}
       {prediction && PredictionScoreBar(prediction, score)}
     </div>
   );
 }
 
 /* Sentiment visualisation */
-function SentimentGraph(prediction, sentimentData) {
+function SentimentGraph( {text, prediction} ) {
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [sentimentData, setSentimentData] = useState(null);
+    const [sentimentScore, setSentimentScore] = useState(null);
+  
+    useEffect(() => {
+      const fetchData = async() => {
+        try {
+          let response = await fetch(`http://127.0.0.1:8000/sentiment-data`);
+          setSentimentData(await response.json());
+          response = await fetch ('http://127.0.0.1:8000/analyse-sentiment', {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          setSentimentScore(await response.json());
+        }
+        catch(error) {
+          console.error(error);
+          setError(error);
+        }
+        finally {
+          setLoading(false);
+        }
+      };
+      fetchData();
+    }, [])
+
+    
+  if (loading) return <p>Loading chart...</p>;
+  if (error) return <p>An error occured while loading the sentiment chart. Please try again.</p>;
+
+  const trace = {
+    y: sentimentData?.['data'] || [],
+    type: 'box',
+    name: "Sentiment Score Distribution",
+    boxpoints: "outliers",
+    marker: { color: chartBlueColor },
+    line: { color: chartBlueColor, width: 1 },
+  }
+
   return (
     <div style={{ marginTop: 40 }}>
-      <h3>Sentiment Probability Distribution</h3>
+      <h3>Sentiment Score Distribution</h3>
+      <p>
+        Your tweet has a sentiment score of {sentimentScore['sentiment_score']}, analysed by the <a href="https://github.com/cjhutto/vaderSentiment" 
+        target="_blank" rel="noreferrer" className="hyperlinks">VADER sentiment analyser</a>. Sentiment scores range from -1 to 1, with -1
+        indicating very negative sentiment and 1 indicating very positive. The chart below shows the sentiment score distribution of all tweets
+        that were used to train the AI model and where your tweet falls in the distribution.
+      </p>
       <Plot
         data={[
+          trace,
           {
-            y: sentimentData,
-            type: "box",
-            name: "Sentiment Probabilities",
-            boxpoints: "outliers",
-            marker: { color: "lightblue" },
-          },
-          {
-            y: [prediction.probability],
+            y: [sentimentScore['sentiment_score']],
             type: "scatter",
             mode: "markers",
             name: "Your Tweet",
             marker: {
-              color: prediction.label === "True" ? "green" : "red",
+              color: prediction.label === "True" ? "green" : themeRedColor,
               size: 12,
             },
           },
         ]}
         layout={{
-          title: "Where Your Tweet Falls in Sentiment Distribution",
-          yaxis: { title: "Truthfulness Probability", range: [0, 1] },
-          height: 400,
+          paper_bgcolor: mainBackgroundColor,
+          plot_bgcolor: mainBackgroundColor,
+          font: chartFont,
+          title: "Where Your Tweet Falls in the Sentiment Distribution",
+          margin: { t: 20, b: 50, l: 0, r: 0},
+          xaxis: {
+            automargin: true,
+            tickfont: { size: 16 },
+          },
+          yaxis: {
+            tickfont: { size: 16 },
+            range: [-1, 1],
+            showline: true,
+            automargin: true,
+          }
         }}
+        config={{
+          responsive: true,
+          scrollZoom: true,
+          displayModeBar: false
+        }}
+        useResizeHandler={true}   
       />
     </div>
   )
@@ -294,4 +366,18 @@ function PredictionScoreBar(prediction, score) {
       <p style={{ marginTop: 10 }}>{score}% confidence</p>
     </div>
   )
+}
+
+function LoadingText({ text }) {
+  const [dots, setDots] = useState("");
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDots(prev => (prev.length < 3 ? prev + "." : ""));
+    }, 500);  // Update every 0.5s
+
+    return () => clearInterval(interval);  // Cleanup on unmount
+  }, []);
+
+  return <p>{text}{dots}</p>;
 }

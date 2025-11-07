@@ -20,7 +20,7 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      return <h1 className="error-msg">Something went wrong.</h1>;
+      return <p className="error-msg">Something went wrong.</p>;
     }
 
     return this.props.children;
@@ -30,7 +30,7 @@ class ErrorBoundary extends React.Component {
 export default function App() {
   return (
     <ErrorBoundary>
-      <Dataset/>
+      <Home/>
     </ErrorBoundary>
   )
 }

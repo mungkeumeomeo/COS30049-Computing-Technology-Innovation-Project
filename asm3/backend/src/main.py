@@ -44,12 +44,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-class UserInput(BaseModel):
-    text: str = Field(..., description="Content of the tweet")
-    like_count: int = Field(..., description="Number of likes")
-    retweet_count: int = Field(..., description="Number of retweets")
-    followers_count: int = Field(..., description="Number of followers the user has")
-
 # Log how long it takes for each request to process: esp important for prediction requests
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
@@ -58,6 +52,12 @@ async def log_requests(request: Request, call_next):
     process_time = time.time() - start_time
     logger.info(f"{request.method} {request.url.path} took {process_time:.4f} seconds")
     return response
+
+class UserInput(BaseModel):
+    text: str = Field(..., description="Content of the tweet")
+    like_count: int = Field(..., description="Number of likes")
+    retweet_count: int = Field(..., description="Number of retweets")
+    followers_count: int = Field(..., description="Number of followers the user has")
 
 @app.post("/predict")
 async def predict(input: UserInput):
@@ -144,44 +144,18 @@ async def get_ngrams_data(type: str, metric: str, n: int, unit: str):
         # Raise an HTTP 500 Internal Server Error if data retrieval fails
         raise HTTPException(status_code=500, detail="Internal server error")
 
-@app.post("/sentiment-visualisation")
-def sentiment_visualisation(input: UserInput):
-    """
-    Returns a Plotly JSON of sentiment distribution across dataset,
-    with the user's sentiment score plotted as a red marker.
-    """
-    # Load dataset
-    user_sentiment = sentiment_analyzer.polarity_scores(input.text)['compound']
+@app.get("/sentiment-data")
+async def get_sentiment_data():
+    return { "data": df['sentiment'].to_numpy().tolist() }
 
-    # Build box plot
-    fig = go.Figure()
+class TextInput(BaseModel):
+    text: str
 
-    fig.add_trace(go.Box(
-        y=df['sentiment'],
-        name="Dataset Sentiment Distribution",
-        boxmean=True,
-        marker_color='lightblue'
-    ))
-
-    # Add user’s sentiment as a red marker
-    fig.add_trace(go.Scatter(
-        x=["Dataset Sentiment Distribution"],
-        y=[user_sentiment],
-        mode="markers+text",
-        marker=dict(color="red", size=12, symbol="x"),
-        text=["Your input"],
-        textposition="top center",
-        name="User Sentiment"
-    ))
-
-    fig.update_layout(
-        title="Sentiment Distribution with User Input",
-        yaxis_title="Sentiment Score (-1 = Negative, +1 = Positive)",
-        boxmode="group"
-    )
-
-    # Return as JSON (Plotly has built-in method for this)
-    return json.loads(fig.to_json())
+@app.post("/analyse-sentiment")
+async def analyse_sentiment(text: TextInput):
+    return {
+        "sentiment_score": sentiment_analyzer.polarity_scores(text.text)['compound']
+    }
 
 # Raise HTTP 422 Unprocessable Entity error
 def raise_invalid(msg: str):

@@ -41,6 +41,22 @@
   box-sizing: border-box;
 }
 
+/* Global styles */
+.hyperlinks {
+    color: rgb(56, 56, 196);
+}
+.hyperlinks::after {
+    content: '\2197';
+    font-family: serif;
+    font-size: 0.8em;
+}
+.hyperlinks:visited {
+    color: rgb(53, 53, 131);
+}
+.hyperlinks:hover {
+    color: var(--theme-red-color);
+}
+
 /* Styles for the Home page */
 .error-msg {
   color: var(--theme-red-color);
@@ -84,21 +100,6 @@
   strong {
     font-weight: 500;
   }
-}
-
-.dataset-page .hyperlinks {
-    color: rgb(56, 56, 196);
-}
-.dataset-page .hyperlinks::after {
-    content: '\2197';
-    font-family: serif;
-    font-size: 0.8em;
-}
-.dataset-page .hyperlinks:visited {
-    color: rgb(53, 53, 131);
-}
-.dataset-page .hyperlinks:hover {
-    color: var(--theme-red-color);
 }
 
 .dataset-intro {
