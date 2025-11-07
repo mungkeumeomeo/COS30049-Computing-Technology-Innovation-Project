@@ -25,7 +25,7 @@ function Homepage() {
     <Container component="main" sx={{ mt: 8, mb: 2, textAlign: 'center' }}> {/*text padding for main elements - included top + bottom spacing + centers text*/}
       {/*Main Header*/}
       <Typography variant="h2" component="h1" gutterBottom> {/*Added h2 variant for large text*/}
-        Home Page
+        Is it Misinformation?
       </Typography>
 
       {/*Tweet Input Form*/}

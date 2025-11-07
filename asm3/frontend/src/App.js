@@ -30,29 +30,28 @@ function App() {
 
       {/*Footer*/}
       <Box
-        component="footer"
+        component="footer" //Indicates that this box will be a <footer> element
         sx={{
-          bgcolor: 'background.paper',
+          bgcolor: 'background.paper', //Sets the background color to the theme’s paper color
           py: 3, //top + bottom vertical padding 
-          textAlign: 'center', //centers the text 
+          display: 'flex', //Used flexbox to arrange items vertically 
+          justifyContent: 'space-between', //Positions items to the far left + right
+          px: 4, //Adds horizontal spacing to both left and right sides 
           mt: 'auto', //if content too short, pushes footer to the bottom
         }}
       >
-        <Container maxWidth="lg"> {/*sets max width, so content doesn't stretch too much*/}
-          <Typography variant="body1">Test Footer !!!</Typography> {/*Footer heading*/}
-          <Typography variant="body2" color="text.secondary"> {/*Copyright heading*/}
-            {'Copyright © '}
-            {new Date().getFullYear()}
-            {'.'}
-          </Typography>
-        </Container>
+        {/*Text on Left*/}
+        <Typography variant="body1">
+          COS30049 - Computing Technology Innovation Project
+        </Typography>
+        
+        {/*Text on Right*/}
+        <Typography variant="body1">
+          Session 06 Group 2
+        </Typography>
       </Box>
     </Box>
   );
 }
 
 export default App;
-
-
-//TEST - DELETE : 
-
