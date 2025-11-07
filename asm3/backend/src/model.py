@@ -40,7 +40,7 @@ unigram_vectorizer = load_pickle(UNIGRAM_VECTORIZER_PATH)
 bigram_vectorizer = load_pickle(BIGRAM_VECTORIZER_PATH)
 
 if not (unigram_vectorizer and bigram_vectorizer):
-    raise Exception("Error loading the vectorizers.")
+    raise Exception("An error occured while loading the vectorizers.")
 
 sentiment_analyzer = SentimentIntensityAnalyzer()
 
