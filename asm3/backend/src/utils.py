@@ -44,18 +44,9 @@ STOP_WORDS = set(stopwords.words('english'))
 LEMMATIZER = WordNetLemmatizer()
 
 def load_pickle(path: str):
-    try:
-        with open(path, 'rb') as file:
-            obj = pickle.load(file)
-        return obj
-    except FileNotFoundError:
-        print(f"Error: The file '{path}' does not exist.")
-    except pickle.UnpicklingError:
-        print(f"Error: The file '{path}' is not a valid pickle file or is corrupted.")
-    except Exception as e:
-        print(f"Unexpected error while loading pickle: {e}")
-        
-    return None
+    with open(path, 'rb') as file:
+        object = pickle.load(file)
+    return object
 
 def clean_text(text: str) -> str:
     if not isinstance(text, str):
@@ -153,10 +144,6 @@ def tokenize(text: str) -> list[str]:
 def lemmatize(tokens): # Lemmatise a tokenised tweet    
     lemmatized = [LEMMATIZER.lemmatize(word) for word in tokens]
     return lemmatized
-
-def export(model, path):
-    with open(path, 'wb') as file:
-        pickle.dump(model, file)
 
 def setup_logger():
     logging.basicConfig(level=logging.INFO)

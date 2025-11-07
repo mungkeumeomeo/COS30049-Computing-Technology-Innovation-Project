@@ -2,37 +2,49 @@ import pandas as pd
 import numpy as np
 import time
 import json
-# import preprocess  # Export datasets for visualisation
+import preprocess
 import plotly.graph_objects as go
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pathlib import Path
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-from model import MisinformationDetectionModel
-from utils import clean_text, setup_logger
+from scipy.sparse import hstack, csr_matrix
+from utils import (load_pickle, clean_text, TweetStats, WordStats, 
+                   remove_numbers, remove_punctuation, count_all_caps,
+                   tokenize, lemmatize, setup_logger)
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+MODEL_PATH = BACKEND_DIR / 'models' / 'xgboost.pkl'
+UNIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'models' / 'unigram-vectorizer.pkl'
+BIGRAM_VECTORIZER_PATH = BACKEND_DIR / 'models' / 'bigram-vectorizer.pkl'
+SCALER_PATH = BACKEND_DIR / 'models' / 'standard.pkl'  # minmax.pkl if using Naive Bayes
 
 DATASET_PATH = BACKEND_DIR / 'datasets' / 'dataset.csv'
 METADATA_PATH = BACKEND_DIR / 'datasets' / 'metadata.csv'
 
-sentiment_analyzer = SentimentIntensityAnalyzer()
+MODEL = load_pickle(MODEL_PATH)
+UNIGRAM_VECTORIZER = load_pickle(UNIGRAM_VECTORIZER_PATH)
+BIGRAM_VECTORIZER = load_pickle(BIGRAM_VECTORIZER_PATH)
+SCALER = load_pickle(SCALER_PATH)
 
-logger = setup_logger()
-
-df = pd.read_csv(DATASET_PATH)
-metadata_df = pd.read_csv(METADATA_PATH)
-
-model = MisinformationDetectionModel()
+SENTIMENT_ANALYZER = SentimentIntensityAnalyzer()
 
 # The dense features used to train the models
-FEATURES = ['like_count', 'retweet_count', 'followers_count', 'hashtags', 
+COLUMNS = ['like_count', 'retweet_count', 'followers_count', 'hashtags', 
             'max_word', 'min_word', 'avg_word', 'total_count', 'dots', 
             'exclamations', 'questions', 'ampersands', 'mentions', 'capitals', 
             'digits', 'all_caps_words', 'sentiment']
 
 THRESHOLD = 0.4  # Threshold for binary classification
+
+LOGGER = setup_logger()
+
+df = pd.read_csv(DATASET_PATH)
+metadata_df = pd.read_csv(METADATA_PATH)
+
+preprocess.main()  # Run preprocess script which exports datasets for visualisations
 
 app = FastAPI()
 
@@ -56,7 +68,7 @@ async def log_requests(request: Request, call_next):
     start_time = time.time()
     response = await call_next(request)
     process_time = time.time() - start_time
-    logger.info(f"{request.method} {request.url.path} took {process_time:.4f} seconds")
+    LOGGER.info(f"{request.method} {request.url.path} took {process_time:.4f} seconds")
     return response
 
 @app.post("/predict")
@@ -70,14 +82,71 @@ async def predict(input: UserInput):
         if (getattr(input, m) < 0): raise_invalid(f"Input {m} cannot be negative.")
         
     # Clean text and derive the necessary features
-    cleaned_text = clean_text(input.text)  # Clean text basic
+    input.text = clean_text(input.text)  # Clean text basic
+    tweetStats = TweetStats(input.text)  # Get .!?&@# counts, capitals, digits
+    wordStats = WordStats(input.text)    # Get total_count, max_word, min_word, avg_word
+
+    input.text = remove_numbers(remove_punctuation(input.text)).strip()  # Continue cleaning text
 
     # Input validation: text cannot be empty after cleaning
-    if not cleaned_text:
+    if not input.text or wordStats.total_count == 0:
         raise_invalid("Input 'text' must contain meaningful content for prediction i.e. it must contain actual" \
                       "words, not just numbers or symbols.")
 
-    proba = model.predict_proba(input.text, input.like_count, input.retweet_count, input.followers_count )
+    all_caps_words = count_all_caps(input.text)  # Get all_caps_words
+
+    input.text = input.text.lower()  # Convert to lowercase
+    tokens = tokenize(input.text)    # Tokenisation
+    tokens = lemmatize(tokens)       # Lemmatisation
+    sentiment = SENTIMENT_ANALYZER.polarity_scores(input.text)['compound']  # Get sentiment score
+
+    # Retrieve the same unigrams and bigrams used to train the models
+    joined_tokens = ' '.join(tokens)
+    unigrams = UNIGRAM_VECTORIZER.transform([joined_tokens])
+    bigrams = BIGRAM_VECTORIZER.transform([joined_tokens])
+
+    ngrams = hstack([unigrams, bigrams])
+
+    features = pd.DataFrame({
+        'like_count': [input.like_count],
+        'retweet_count': [input.retweet_count],
+        'followers_count': [input.followers_count],
+        'total_count': [wordStats.total_count()],
+        'max_word': [wordStats.max_word()],
+        'min_word': [wordStats.min_word()],
+        'avg_word': [wordStats.avg_word()],
+        'dots': [tweetStats.dots],
+        'exclamations': [tweetStats.exclamations],
+        'questions': [tweetStats.questions],
+        'ampersands': [tweetStats.ampersands],
+        'hashtags': [tweetStats.hashtags],
+        'mentions': [tweetStats.mentions],
+        'capitals': [tweetStats.capitals],
+        'digits': [tweetStats.digits],
+        'all_caps_words': [all_caps_words],
+        'sentiment': [sentiment]
+    })
+
+    # Log-transform heavily skewed features
+    for c in COLUMNS:
+        if c not in ['total_count', 'sentiment']:
+            features[c] = np.log1p(features[c])
+
+    features = features[COLUMNS]  # Preserve the order used while training
+
+    # Z-score scale numerical feature
+    features_scaled = SCALER.transform(features)   
+    features = pd.DataFrame(features_scaled, index=features.index, columns=features.columns)   
+    
+    # Horizontally stack into a scipy sparse matrix as model was trained on a scipy sparse matrix
+    input_matrix = hstack([
+        csr_matrix(features.values),
+        ngrams
+    ])
+
+    # NOTE: Probabilistic classification is not directly available with the Linear SVC model
+    # If using SVC, simply do prediction = model.predict(input_matrix)
+    proba = MODEL.predict_proba(input_matrix)
     false_proba = proba[:, 0]  # Predict the probability of the False class
     true_proba = proba[:, 1]
     prediction = (true_proba >= THRESHOLD).astype(int)     # Convert to binary prediction
@@ -140,7 +209,7 @@ async def get_ngrams_data(type: str, metric: str, n: int, unit: str):
         }
     except Exception as e: 
         # Log the error if an exception occurs during JSON load
-        logger.error(f"Error during ngrams data retrieval: {str(e)}")
+        LOGGER.error(f"Error during ngrams data retrieval: {str(e)}")
         # Raise an HTTP 500 Internal Server Error if data retrieval fails
         raise HTTPException(status_code=500, detail="Internal server error")
 
@@ -151,7 +220,7 @@ def sentiment_visualisation(input: UserInput):
     with the user's sentiment score plotted as a red marker.
     """
     # Load dataset
-    user_sentiment = sentiment_analyzer.polarity_scores(input.text)['compound']
+    user_sentiment = SENTIMENT_ANALYZER.polarity_scores(input.text)['compound']
 
     # Build box plot
     fig = go.Figure()
@@ -189,7 +258,3 @@ def raise_invalid(msg: str):
             status_code=422,
             detail=msg
         )
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
