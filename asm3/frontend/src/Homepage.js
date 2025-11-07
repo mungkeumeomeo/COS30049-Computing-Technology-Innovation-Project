@@ -1,12 +1,12 @@
 import React from 'react';
-import { Container, Typography, Box, Grid, Button } from '@mui/material';
+import { Container, Typography, Box, Button } from '@mui/material';
 import TweetForm from './TweetForm';
 
 //Created an array for images
 const photos = [
   {
     //image 1:
-    photo_id: 1, //ID for images
+    photo_id: 1, //Id for images
     photo_source: 'image1.png', //source path
     photo_desc: 'Description 1', //Text description for image
     photo_link: 'https://example.com'
@@ -17,12 +17,20 @@ const photos = [
     photo_source: 'image2.png',
     photo_desc: 'Description 2', 
     photo_link: 'https://example.com'
+  },
+  {
+    //image 3:
+    photo_id: 3,
+    photo_source: 'image3.png',
+    photo_desc: 'Description 3', 
+    photo_link: 'https://example.com'
   }
 ];
 
 function Homepage() {
   return (
     <Container component="main" sx={{ mt: 8, mb: 2, textAlign: 'center' }}> {/*text padding for main elements - included top + bottom spacing + centers text*/}
+      
       {/*Main Header*/}
       <Typography variant="h2" component="h1" gutterBottom> {/*Added h2 variant for large text*/}
         Is it Misinformation?
@@ -34,43 +42,96 @@ function Homepage() {
       </Box>
 
       {/*Main Section Images + Links to Articles*/}
-      <Grid container spacing={4} justifyContent="center"> {/*Created a responsive grid container*/} 
-        {/*Following line of code loops over every photo in the array*/}
-        {photos.map((img) => ( 
-        <Grid 
-          item 
-          key={img.photo_id} //Unique key because React requires it for rendering lists
-          xs={12} //Added full width for very small screens - e.g. mobiles
-          sm={5}  //Added 5 columns width for small screens - e.g. tablets
-          md={4} //Added 4 columns width for medium screens - e.g. desktops
-          sx={{ textAlign: 'center' }} //Centers content inside the grid
-        >
-
-        {/*Show images*/}
-        <img 
-          src={img.photo_source} 
-          alt={img.photo_desc} //For accessibility, added alt text for accessibility
-          style={{ width: '100%', maxWidth: 300, height: 'auto' }} //Added responsive sizing
-        />
+      <Box
+        sx={{
+          display: 'flex', //Added flexbox for horizontal layout
+          flexDirection: { xs: 'column', md: 'row' }, //Responsiveness - will stack vertically on mobile, will align in row on desktop
+          alignItems: 'center', //Centers items 
+          justifyContent: 'space-between', //Positions images to far left + right - Centers input form 
+          mt: 6, //Adds top margin spacing 
+          gap: 4, //Adds space between items
+          flexWrap: 'wrap' //Wraps elements on very small screens
+        }}
+      >
+        {/*Left Image*/}
+        {/*Show Images*/}
+        <Box sx={{ flex: '1 1 200px', textAlign: 'center' }}>
+          <img
+            src={photos[0].photo_source}
+            alt={photos[0].photo_desc} //For accessibility, added alt text for accessibility
+            style={{ width: '100%', maxWidth: 250, height: 'auto' }} //Added responsive sizing
+          />
 
         {/*Show Images' Descriptions*/}
-        <Typography sx={{ mt: 1 }}>
-          {img.photo_desc} 
-        </Typography>
+          <Typography sx={{ mt: 1 }}>
+            {photos[0].photo_desc}
+          </Typography>
         
         {/*Image's Link Button*/}
-        <Button 
-        href={img.photo_link}  
-        target="_blank" //Link will open in a new tab
-        sx={{ mt: 2 }} //Added top margin
-        >
-          Read Article
-        </Button>
-      </Grid>
-      ))}
-    </Grid>
-  </Container>
-  ); 
+          <Button 
+          href={photos[0].photo_link} 
+          target="_blank" //Link will open in a new tab
+          sx={{ mt: 1 }} //Added top margin
+          >
+            Read Article
+          </Button>
+        </Box>
+
+        {/*Center Tweet Input Form*/}
+        <Box sx={{ flex: '2 1 400px', textAlign: 'center' }}> {/*Keeps input form centered*/}
+          <TweetForm /> 
+        </Box>
+
+        {/*Right Image 1*/}
+        {/*Show Images*/}
+        <Box sx={{ flex: '1 1 200px', textAlign: 'center' }}>
+          <img
+            src={photos[1].photo_source}
+            alt={photos[1].photo_desc} //For accessibility, added alt text for accessibility
+            style={{ width: '100%', maxWidth: 250, height: 'auto' }} //Added responsive sizing
+          />
+
+        {/*Show Images' Descriptions*/}
+          <Typography sx={{ mt: 1 }}>
+            {photos[1].photo_desc}
+          </Typography>
+
+        {/*Image's Link Button*/}
+          <Button 
+          href={photos[1].photo_link} 
+          target="_blank" //Link will open in a new tab
+          sx={{ mt: 1 }} //Added top margin
+          >
+            Read Article
+          </Button>
+
+        {/*Right Image 2*/}
+        {/*Show Images*/}
+        <Box sx={{ mt: 4 }}> {/*Added space above image, so there's spacing between the two right images*/}
+          <img
+            src={photos[2].photo_source}
+            alt={photos[2].photo_desc} //For accessibility, added alt text for accessibility
+            style={{ width: '100%', maxWidth: 250, height: 'auto' }} //Added responsive sizing
+          />
+
+        {/*Show Images' Descriptions*/}
+          <Typography sx={{ mt: 1 }}>
+            {photos[2].photo_desc}
+          </Typography>
+
+        {/*Image's Link Button*/}
+          <Button 
+          href={photos[2].photo_link} 
+          target="_blank" //Link will open in a new tab
+          sx={{ mt: 1 }} //Added top margin
+          >
+            Read Article
+          </Button>
+          </Box>
+        </Box>
+      </Box>
+    </Container>
+  );
 }
 
 export default Homepage;
