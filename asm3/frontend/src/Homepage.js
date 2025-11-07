@@ -1,5 +1,5 @@
-import React from 'react';
-import { Container, Typography, Box, Button } from '@mui/material';
+import React, { useState } from 'react';
+import { Container, Typography, Box, Button, CircularProgress } from '@mui/material';
 import TweetForm from './TweetForm';
 
 //Created an array for images
@@ -28,6 +28,9 @@ const photos = [
 ];
 
 function Homepage() {
+
+  const [loading, setLoading] = useState(false); //Added loading state for circular loading
+
   return (
     <Container component="main" sx={{ mt: 8, mb: 2, textAlign: 'center' }}> {/*text padding for main elements - included top + bottom spacing + centers text*/}
       
@@ -35,11 +38,6 @@ function Homepage() {
       <Typography variant="h2" component="h1" gutterBottom> {/*Added h2 variant for large text*/}
         Is it Misinformation?
       </Typography>
-
-      {/*Tweet Input Form*/}
-      <Box sx={{ my: 4 }}> {/*my = 4 creates vertical spacing around Tweet Form*/} 
-        <TweetForm /> {/*Inserts Tweet form for user input*/} 
-      </Box>
 
       {/*Main Section Images + Links to Articles*/}
       <Box
@@ -78,13 +76,13 @@ function Homepage() {
         </Box>
 
         {/*Center Tweet Input Form*/}
-        <Box sx={{ flex: '2 1 400px', textAlign: 'center' }}> {/*Keeps input form centered*/}
-          <TweetForm /> 
+        <Box sx={{ flex: '1.5 1 400px', textAlign: 'center' }}> {/*Keeps input form centered*/}
+          <TweetForm /> {/*Inserts Tweet form for user input*/}
         </Box>
 
         {/*Right Image 1*/}
         {/*Show Images*/}
-        <Box sx={{ flex: '1 1 200px', textAlign: 'center' }}>
+        <Box sx={{ flex: '1 1 200px', textAlign: 'center', ml: { md: 4 } }}> {/*Added left margin, so Image won't clash with chart*/}
           <img
             src={photos[1].photo_source}
             alt={photos[1].photo_desc} //For accessibility, added alt text for accessibility

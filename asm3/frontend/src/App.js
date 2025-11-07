@@ -1,15 +1,81 @@
-import React from 'react';
-import { AppBar, Toolbar, Typography, Button, Box, Container } from '@mui/material';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
+import {
+  AppBar, Toolbar, Typography, Box, Button, Drawer, List, ListItem, ListItemIcon,
+  ListItemText, IconButton, Switch, Snackbar, Alert, CircularProgress, LinearProgress, Divider, Container
+} from '@mui/material';
+import { Menu as MenuIcon, Home as HomeIcon, Info as InfoIcon } from '@mui/icons-material';
 import Homepage from './Homepage';
 import Datasetpage from './Datasetpage';
 
 function App() {
+  //Add State Hooks 
+  const [drawerOpen, setOpenHomeDrawer] = useState(false); //Drawer for open/close
+  const [darkMode, setHomeDarkMode] = useState(false); //Dark mode toggle
+  const [snackbarOpen, setOpenHomeSnackbar] = useState(false); //Feedback snackbar
+  const [loading, setHomeLoading] = useState(false); //Shows loading
+
+  //Drawer Toggle
+  const HomeDrawerToggle = (open) => (event) => {
+    if (event.type === 'keydown' && (event.key === 'Tab' || event.key === 'Shift')) return;
+    setOpenHomeDrawer(open);
+  };
+  
+  //Dark Mode Toggle 
+  const HomeDarkModeToggle = () => {
+    setHomeDarkMode(!darkMode); //Switches the theme
+    setOpenHomeSnackbar(true); //Shows feedback via message
+  };
+  
+  //Snackbar Closer Feature 
+  const HomeSnackbarClose = (event, reason) => {
+    if (reason === 'clickaway') return;
+    setOpenHomeSnackbar(false);
+  };
+
+  //Drawer Feature 
+  const drawerContent = (
+    <Box sx={{ width: 250 }} role="presentation" onClick={HomeDrawerToggle(false)} onKeyDown={HomeDrawerToggle(false)}>
+      <List>
+        <ListItem button component={Link} to="/">
+          <ListItemIcon><HomeIcon /></ListItemIcon>
+          <ListItemText primary="Home" />
+        </ListItem>
+        <ListItem button component={Link} to="/dataset">
+          <ListItemIcon><InfoIcon /></ListItemIcon>
+          <ListItemText primary="Dataset" />
+        </ListItem>
+      </List>
+      <Divider />
+      <List>
+        <ListItem>
+          <ListItemText primary="Dark Mode" />
+          <Switch checked={darkMode} onChange={HomeDarkModeToggle} />
+        </ListItem>
+      </List>
+    </Box>
+  );
+
+  //Main Layout
+  //Box below controls certain parts of layout - flexbot layout, components are vetically stacked + box size + Darkmode colours 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}> {/*controls certain parts of layout - flexbot layout, components are vetically stacked + box size*/} 
+      <Box  
+        sx={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          minHeight: '100vh',
+          bgcolor: darkMode ? 'grey.900' : 'background.default',
+          color: darkMode ? 'common.white' : 'common.black'
+          }}> 
+
       {/*Header*/}
-      <AppBar position="static"  sx={{ bgcolor: 'primary.main', py: 2 }}> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
+      <AppBar position="static"> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
         <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}> {/*Container that lays out items horizontally*/}
+          {/*Menu icon to open drawer*/}
+          <IconButton edge="start" color="inherit" aria-label="menu" onClick={HomeDrawerToggle(true)}>
+            <MenuIcon />
+          </IconButton>    
+          {/*Main Heading*/}
           <Typography variant="h4" component="h1" gutterBottom> {/*Header's Heading - used h4 for bigger text*/}
             Misinformation Detector
           </Typography>
@@ -20,10 +86,15 @@ function App() {
         </Toolbar>
       </AppBar>
 
+      {/*Drawer*/}
+      <Drawer anchor="left" open={drawerOpen} onClose={HomeDrawerToggle(false)}>
+        {drawerContent}
+      </Drawer>
+
       {/*Main Content*/}
       <Box sx={{ flex: 1 }}> {/*Box will grow to fill remaining space between footer + header*/}
         <Routes>
-          <Route path="/" element={<Homepage />} /> {/*Home page*/}
+          <Route path="/" element={<Homepage loading={loading} setLoading={setHomeLoading} />} /> {/*Home page*/}
           <Route path="/dataset" element={<Datasetpage />} /> {/*Dataset page*/}
         </Routes>
       </Box>
@@ -32,12 +103,14 @@ function App() {
       <Box
         component="footer" //Indicates that this box will be a <footer> element
         sx={{
-          bgcolor: 'background.paper', //Sets the background color to the theme’s paper color
+          bgcolor: darkMode ? 'grey.800' : 'grey.200', //Sets background colour for dark mode
+          color: darkMode ? 'grey.100' : 'grey.800',
           py: 3, //top + bottom vertical padding 
           display: 'flex', //Used flexbox to arrange items vertically 
           justifyContent: 'space-between', //Positions items to the far left + right
           px: 4, //Adds horizontal spacing to both left and right sides 
           mt: 'auto', //if content too short, pushes footer to the bottom
+          boxShadow: '0 -2px 5px rgba(0,0,0,0.1)' //Adds subtle shadow
         }}
       >
         {/*Text on Left*/}
@@ -50,7 +123,14 @@ function App() {
           Session 06 Group 2
         </Typography>
       </Box>
-    </Box>
+
+      {/*Feedback via Snackbar*/}
+        <Snackbar open={snackbarOpen} autoHideDuration={4000} onClose={HomeSnackbarClose}>
+          <Alert onClose={HomeSnackbarClose} severity="success" sx={{ width: '100%' }}>
+            {darkMode ? 'Dark mode enabled!' : 'Light mode enabled!'}
+          </Alert>
+        </Snackbar>
+      </Box>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Plot from "react-plotly.js";
 import './App.css';
 import questionIcon from './assets/images/question.png';
+import { CircularProgress } from '@mui/material';
 
 // Get theme colours from computed styles
 const rootStyles = getComputedStyle(document.documentElement);
@@ -66,6 +67,7 @@ function Dataset() {
 
 // Input form on home page
 function TweetForm() {
+  const [submitLoading, setSubmitLoading] = useState(false); //Keeps track on whether the submit button is loading
   const MIN_TEXT_LENGTH = 5;
   const MAX_TEXT_LENGTH = 280;
 
@@ -173,6 +175,8 @@ function TweetForm() {
     if (hasErrors) { return; }
 
     console.log("Submitted tweet data:", formData);
+    
+    setSubmitLoading(true); //Starts spinner right before API call
 
     try {
       const response = await fetch("http://127.0.0.1:8000/predict", {
@@ -199,7 +203,10 @@ function TweetForm() {
       console.error("Error:", err);
       setSubmitError("Failed to contact backend.");
     }
-  };
+    finally {
+        setSubmitLoading(false); //Stop spinner after fetch finishes - success or error
+    }
+};
 
   const errorMsg = (name) => {
     return (
@@ -270,7 +277,11 @@ function TweetForm() {
         )}
 
         <button type="submit" style={{ width: "100%", padding: 10 }}>
-          Submit
+            {submitLoading ? (  //Checks if form is currently being submitted 
+                <CircularProgress size={24} /> //Shows spinner if submitting
+            ) : (
+                'Submit'  //Otherwise, shows "Submit"
+            )}
         </button>
       </form>
 
