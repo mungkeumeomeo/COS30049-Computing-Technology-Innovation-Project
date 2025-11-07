@@ -288,10 +288,11 @@ function SentimentGraph( {text, prediction} ) {
     <div style={{ marginTop: 40 }}>
       <h3>Sentiment Score Distribution</h3>
       <p>
-        Your tweet has a sentiment score of {sentimentScore['sentiment_score']}, analysed by the <a href="https://github.com/cjhutto/vaderSentiment" 
-        target="_blank" rel="noreferrer" className="hyperlinks">VADER sentiment analyser</a>. Sentiment scores range from -1 to 1, with -1
-        indicating very negative sentiment and 1 indicating very positive. The chart below shows the sentiment score distribution of all tweets
-        that were used to train the AI model and where your tweet falls in the distribution.
+        Your tweet has a sentiment score of <strong>{sentimentScore['sentiment_score']}</strong>, analysed by 
+        the <a href="https://github.com/cjhutto/vaderSentiment" target="_blank" rel="noreferrer" className="hyperlinks">
+        VADER sentiment analyser</a>. Sentiment scores range from -1 to 1, with -1 indicating very negative sentiment 
+        and 1 indicating very positive. The chart below shows the sentiment score distribution of all tweets that were 
+        used to train the AI model and where your tweet falls in the distribution.
       </p>
       <Plot
         data={[
