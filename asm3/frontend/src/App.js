@@ -72,7 +72,13 @@ function App() {
       <AppBar position="static"> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
         <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}> {/*Container that lays out items horizontally*/}
           {/*Menu icon to open drawer*/}
-          <IconButton edge="start" color="inherit" aria-label="menu" onClick={HomeDrawerToggle(true)}>
+          <IconButton 
+          edge="start" 
+          color="inherit" 
+          aria-label="menu" 
+          onClick={HomeDrawerToggle(true)}
+          sx={{ alignSelf: 'flex-start' }} //moves Menu icon to far left 
+          >
             <MenuIcon />
           </IconButton>    
           {/*Main Heading*/}
@@ -110,7 +116,7 @@ function App() {
           justifyContent: 'space-between', //Positions items to the far left + right
           px: 4, //Adds horizontal spacing to both left and right sides 
           mt: 'auto', //if content too short, pushes footer to the bottom
-          boxShadow: '0 -2px 5px rgba(0,0,0,0.1)' //Adds subtle shadow
+          boxShadow: '0 -2px 5px rgba(0,0,0,0.1)' //Added subtle shadow
         }}
       >
         {/*Text on Left*/}
@@ -135,3 +141,4 @@ function App() {
 }
 
 export default App;
+
