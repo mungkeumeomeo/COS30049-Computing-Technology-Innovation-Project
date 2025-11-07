@@ -8,13 +8,15 @@ function App() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}> {/*controls certain parts of layout - flexbot layout, components are vetically stacked + box size*/} 
       {/*Header*/}
-      <AppBar position="static"> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
-        <Toolbar> {/*Container that lays out items horizontally*/}
-          <Typography variant="h6" sx={{ flexGrow: 1 }}> {/*Header's Heading - buttons are on the right side*/}
-            My MUI App
+      <AppBar position="static"  sx={{ bgcolor: 'primary.main', py: 2 }}> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
+        <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}> {/*Container that lays out items horizontally*/}
+          <Typography variant="h4" component="h1" gutterBottom> {/*Header's Heading - used h4 for bigger text*/}
+            Misinformation Detector
           </Typography>
-          <Button color="inherit" component={Link} to="/">Home</Button> {/*Button for Home page*/}
-          <Button color="inherit" component={Link} to="/dataset">Dataset</Button> {/*Button for Dataset page*/}
+          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}> {/*Added another container that centers buttons horizontally + added spacing between buttons*/}
+            <Button color="inherit" component={Link} to="/">Home</Button> {/*Button for Home page*/}
+            <Button color="inherit" component={Link} to="/dataset">Dataset</Button> {/*Button for Dataset page*/}
+          </Box>
         </Toolbar>
       </AppBar>
 
@@ -37,7 +39,7 @@ function App() {
         }}
       >
         <Container maxWidth="lg"> {/*sets max width, so content doesn't stretch too much*/}
-          <Typography variant="body1">Test Footer</Typography> {/*Footer heading*/}
+          <Typography variant="body1">Test Footer !!!</Typography> {/*Footer heading*/}
           <Typography variant="body2" color="text.secondary"> {/*Copyright heading*/}
             {'Copyright © '}
             {new Date().getFullYear()}
@@ -50,3 +52,7 @@ function App() {
 }
 
 export default App;
+
+
+//TEST - DELETE : 
+
