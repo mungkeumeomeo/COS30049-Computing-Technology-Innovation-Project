@@ -104,7 +104,7 @@ async def get_class_counts_data():
         'false': 144166
     }
 
-@app.get("/data/{feature}") 
+@app.get("/metadata/{feature}") 
 async def get_metadata(feature: str):
     metadata = metadata_df.get(feature)
     if metadata is None: raise_invalid(f'Feature {feature} does not exist in the dataset.')
