@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 
 SRC_DIR = Path(__file__).resolve().parent
-DATASETS_PATH = SRC_DIR.parent / 'datasets'
+DATASETS_PATH = SRC_DIR.parent / 'datasets'  
 
 DATASET_PATH = DATASETS_PATH / 'dataset.csv'
 NGRAMS_PATH = DATASETS_PATH / 'ngrams.csv'
