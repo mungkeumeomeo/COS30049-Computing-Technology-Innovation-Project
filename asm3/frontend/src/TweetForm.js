@@ -808,3 +808,4 @@ function NgramsGraph() {
 }
 
 export default TweetForm;
+export { DataSourcesGraph, ClassCountsGraph, MetadataGraph, NgramsGraph };

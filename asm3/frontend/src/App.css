@@ -159,8 +159,8 @@
     "data-sources class metadata"
     "ngrams ngrams ngrams";
   grid-template-columns: 1fr 1fr 1fr;
-  column-gap: 10px;
-  row-gap: 5%;
+  column-gap: 20px;
+  row-gap: 40px;
   align-items: center;
   h3 {
     margin: 0;
@@ -171,17 +171,20 @@
   .small-graph p {
     margin: 10px 2%;
     text-align: left;
+    padding: 10px; 
   }
 }
 
 .small-graph {
   height: 60vh;
+  padding: 10px;  /* Add inner spacing */
 }
 
 .small-plot {
   height: 70%;
   width: 100%;
   display: block;
+
 }
 
 .data-sources-graph {
