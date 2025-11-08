@@ -19,3 +19,14 @@ body {
   font-family: 'Newsreader', 'Iowan Old Style', 'Apple Garamond', 'Baskerville', 'Times New Roman', 'Droid Serif', 'Times', 'Source Serif Pro', 'serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
   background-color: var(--main-bg-color);
 }
+
+
+/* Hover button animation */
+button {
+  transition: all 0.3s ease; /* Animates changes */
+}
+
+button:hover {
+  transform: scale(1.1); /* Enlarge the button */
+  background-color: rgba(34, 78, 100, 0.457); /* Adds hover shade */
+}

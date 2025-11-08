@@ -5,8 +5,15 @@ import {
   ListItemText, IconButton, Switch, Snackbar, Alert, CircularProgress, LinearProgress, Divider, Container
 } from '@mui/material';
 import { Menu as MenuIcon, Home as HomeIcon, Info as InfoIcon } from '@mui/icons-material';
+
+//importing other pages
 import Homepage from './Homepage';
 import Datasetpage from './Datasetpage';
+
+//for images 
+import image1 from './assets/images/image_1.png';
+import image2 from './assets/images/image_2.png';
+import image3 from './assets/images/image_3.jpg';
 
 function App() {
   //Add State Hooks 
@@ -14,6 +21,17 @@ function App() {
   const [darkMode, setHomeDarkMode] = useState(false); //Dark mode toggle
   const [snackbarOpen, setOpenHomeSnackbar] = useState(false); //Feedback snackbar
   const [loading, setHomeLoading] = useState(false); //Shows loading
+
+  //Styling
+  //For Font
+  const chartFont = { family: 'Newsreader, Baskerville, serif' }; //for font 
+  //For colours 
+  const rootStyles = getComputedStyle(document.documentElement);
+  const mainBackgroundColor = rootStyles.getPropertyValue('--main-bg-color');
+  const chartOrangeColor = rootStyles.getPropertyValue('--chart-orange-color');
+  const chartTealColor = rootStyles.getPropertyValue('--chart-teal-color');
+  const chartBlueColor = rootStyles.getPropertyValue('--chart-blue-color');
+  const chartGoldColor = rootStyles.getPropertyValue('--chart-gold-color');
 
   //Drawer Toggle
   const HomeDrawerToggle = (open) => (event) => {
@@ -70,7 +88,7 @@ function App() {
 
       {/*Header*/}
       <AppBar position="static"> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
-        <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}> {/*Container that lays out items horizontally*/}
+        <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1, fontFamily: chartFont.family, color: chartTealColor }}> {/*Container that lays out items horizontally*/}
           {/*Menu icon to open drawer*/}
           <IconButton 
           edge="start" 
@@ -81,8 +99,17 @@ function App() {
           >
             <MenuIcon />
           </IconButton>    
-          {/*Main Heading*/}
-          <Typography variant="h4" component="h1" gutterBottom> {/*Header's Heading - used h4 for bigger text*/}
+          {/*Main Heading*/} 
+          {/*Header's Heading - used h2 for bigger text*/}
+          <Typography 
+          variant="h2" 
+          component="h1" 
+          gutterBottom 
+          sx={{
+          fontFamily: chartFont.family, 
+          fontWeight: 'bold'
+          }}
+          >
             Misinformation Detector
           </Typography>
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}> {/*Added another container that centers buttons horizontally + added spacing between buttons*/}
@@ -116,23 +143,28 @@ function App() {
           justifyContent: 'space-between', //Positions items to the far left + right
           px: 4, //Adds horizontal spacing to both left and right sides 
           mt: 'auto', //if content too short, pushes footer to the bottom
-          boxShadow: '0 -2px 5px rgba(0,0,0,0.1)' //Added subtle shadow
+          boxShadow: '0 -2px 5px rgba(0,0,0,0.1)', //Added subtle shadow
         }}
       >
         {/*Text on Left*/}
-        <Typography variant="body1">
+        <Typography 
+        variant="body1" 
+        sx={{ fontFamily: chartFont.family, color: chartTealColor }}>
           COS30049 - Computing Technology Innovation Project
         </Typography>
         
         {/*Text on Right*/}
-        <Typography variant="body1">
+        <Typography 
+        variant="body1"
+        sx={{ fontFamily: chartFont.family, color: chartTealColor }}
+        >
           Session 06 Group 2
         </Typography>
       </Box>
 
       {/*Feedback via Snackbar*/}
         <Snackbar open={snackbarOpen} autoHideDuration={4000} onClose={HomeSnackbarClose}>
-          <Alert onClose={HomeSnackbarClose} severity="success" sx={{ width: '100%' }}>
+          <Alert onClose={HomeSnackbarClose} severity="success" sx={{ width: '100%', fontFamily: chartFont.family }}>
             {darkMode ? 'Dark mode enabled!' : 'Light mode enabled!'}
           </Alert>
         </Snackbar>
