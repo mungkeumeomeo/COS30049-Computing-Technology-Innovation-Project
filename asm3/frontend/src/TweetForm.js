@@ -286,9 +286,11 @@ function TweetForm() {
       </form>
 
       {/* Visualisations */}
-      {prediction && SentimentGraph(prediction, sentimentData)}
-      {prediction && PredictionScoreBar(prediction, score)}
-    </div>
+      <div style={{ maxWidth: 600, margin: "40px auto 0 auto", padding: "0 10px", boxSizing: "border-box" }}>
+        {prediction && SentimentGraph(prediction, sentimentData)}
+        {prediction && PredictionScoreBar(prediction, score)}
+      </div>
+    </div>        
   );
 }
 
