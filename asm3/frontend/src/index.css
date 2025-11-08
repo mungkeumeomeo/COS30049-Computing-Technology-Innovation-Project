@@ -3,11 +3,17 @@
   src: local('Newsreader'), url(./assets/fonts/Newsreader.ttf) format('truetype');
 }
 
+@font-face {
+  font-family: 'UnifrakturMaguntia';
+  src: local('UnifrakturMaguntia'), url(./assets/fonts/UnifrakturMaguntia.ttf) format('truetype');
+}
+
 /* Definition of theme colours */
 :root {
   --main-bg-color: rgb(244, 237, 222);
   --light-bg-color: rgb(250, 245, 235);
   --theme-red-color: rgb(203, 53, 53);
+  --theme-green-color: rgb(3, 170, 76);
   --chart-orange-color: rgb(255, 132, 70);
   --chart-teal-color: rgb(0, 145, 161);
   --chart-blue-color: rgb(44, 100, 222,);
@@ -18,4 +24,15 @@ body {
   /* System font stack */
   font-family: 'Newsreader', 'Iowan Old Style', 'Apple Garamond', 'Baskerville', 'Times New Roman', 'Droid Serif', 'Times', 'Source Serif Pro', 'serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
   background-color: var(--main-bg-color);
+}
+
+
+/* Hover button animation */
+button {
+  transition: all 0.3s ease; /* Animates changes */
+}
+
+button:hover {
+  transform: scale(1.1); /* Enlarge the button */
+  background-color: rgba(34, 78, 100, 0.457); /* Adds hover shade */
 }

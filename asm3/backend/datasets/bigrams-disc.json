@@ -707,13 +707,13 @@
     "0_percent": 0.003877474577917123,
     "1_percent": 0.00037787970395079747
   },
-  "american rescue": {
+  "voted violence": {
     "0_freq": 16,
     "1_freq": 273,
     "0_percent": 0.00011098317217651873,
     "1_percent": 0.0035572813509850932
   },
-  "voted violence": {
+  "american rescue": {
     "0_freq": 16,
     "1_freq": 273,
     "0_percent": 0.00011098317217651873,
@@ -1091,13 +1091,13 @@
     "0_percent": 0.00028439437870232925,
     "1_percent": 0.002658188262274575
   },
-  "white people": {
+  "president obama": {
     "0_freq": 204,
     "1_freq": 290,
     "0_percent": 0.001415035445250614,
     "1_percent": 0.0037787970395079746
   },
-  "president obama": {
+  "white people": {
     "0_freq": 204,
     "1_freq": 290,
     "0_percent": 0.001415035445250614,
@@ -2537,13 +2537,13 @@
     "0_percent": 0.002684405477019547,
     "1_percent": 0.0024236422391327008
   },
-  "right thing": {
+  "civil war": {
     "0_freq": 167,
     "1_freq": 69,
     "0_percent": 0.0011583868595924144,
     "1_percent": 0.0008990930887105181
   },
-  "civil war": {
+  "right thing": {
     "0_freq": 167,
     "1_freq": 69,
     "0_percent": 0.0011583868595924144,

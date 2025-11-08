@@ -41,6 +41,10 @@
   box-sizing: border-box;
 }
 
+body {
+  background: var(--main-bg-color);
+}
+
 /* Global styles */
 .hyperlinks {
     color: rgb(56, 56, 196);
@@ -57,9 +61,148 @@
     color: var(--theme-red-color);
 }
 
+.nav-bar {
+  border: 1px solid black;
+  border-width: 1px 0;
+  width: 90%;
+}
+
 /* Styles for the Home page */
+.image-title {
+  font-size: 1.5em;
+  color: black;
+  text-align: left;
+  font-style: italic;
+}
+
+.image-desc {
+  text-align: left;
+  color: black;
+  max-width: 100%;
+}
+
+.article-btn {
+  margin-top: 10px;
+  font-family: "Newsreader", "Baskerville", serif;
+  font-size: 1em;
+  border: 0;
+  background-color: rgba(217, 208, 194, 1);
+}
+
 .error-msg {
+  flex: 0 0 auto;
+}
+
+.error-msg p {
   color: var(--theme-red-color);
+  margin: 10px 0;
+  text-align: left;
+}
+
+.tweet-text .error-msg p, .submit-error p {
+  text-align: center;
+}
+
+/* Styles for the input form */
+.tweet-form input, .tweet-form textarea {
+  border: 1.5px solid black;
+}
+
+.tweet-form textarea {
+  padding: 5px;
+}
+
+.tweet-form form{
+  display: grid;
+  grid-template-areas:
+    "tweet tweet tweet"
+    "likes retweets followers"
+    "submit submit submit";
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 3fr 2fr 1fr;
+  align-items: start;
+  column-gap: 5%;
+  row-gap: 0px;
+  height: 60%;
+  .tweet-text { 
+    grid-area: tweet;
+    width: 100%;
+    margin: 0;
+  }
+  .likes { grid-area: likes; }
+  .retweets { grid-area: retweets; }
+  .followers { grid-area: followers; }
+  .likes, .retweets, .followers {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    color: black;
+    label { 
+      width: 100%; 
+      text-align: left;
+      flex: 0 0 auto;
+      margin-bottom: 5px;
+    }
+    input {
+      height: 35px;
+      flex: 0 0 auto;
+      padding: 0 5px;
+    }
+  }
+  button {
+    grid-area: submit;
+    width: fit-content;
+    justify-self: center;
+    color: var(--light-bg-color);
+    font-size: 1.2em;
+    padding: 5px 15px;
+    border-radius: 15px;
+    background-color: rgba(38, 32, 25, 1);
+    font-family: 'Newsreader', 'Iowan Old Style', 'Apple Garamond', 'Baskerville', 'Times New Roman', 'Droid Serif', 'Times', 'Source Serif Pro', 'serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  }
+}
+
+.success-msg {
+  font-weight: bold;
+  color: var(--theme-green-color);
+}
+
+.sentiment-title {
+  font-weight: normal;
+  font-size: 2em;
+  margin: 5% 0 10px;
+}
+
+.sentiment-desc {
+  text-align: left;
+}
+
+.result-box {
+  display: flex;
+  column-gap: 5%;
+  p { 
+    margin: 0;
+  }
+}
+
+.result-score {
+  font-size: 5em;
+}
+
+.dataset-hyperlink {
+  font-style: italic;
+  font-size: 1em;
+  a {
+    font-weight: bold;
+    color: black;
+  }
+  a:hover {
+    color: var(--theme-red-color);
+  }
+}
+
+.js-plotly-plot {
+  display: block !important;
 }
 
 /* Styles for the Dataset page */
@@ -160,8 +303,8 @@
     "data-sources class metadata"
     "ngrams ngrams ngrams";
   grid-template-columns: 1fr 1fr 1fr;
-  column-gap: 10px;
-  row-gap: 5%;
+  column-gap: 20px;
+  row-gap: 40px;
   align-items: center;
   h3 {
     margin: 0;
@@ -172,17 +315,20 @@
   .small-graph p {
     margin: 10px 2%;
     text-align: left;
+    padding: 10px; 
   }
 }
 
 .small-graph {
   height: 60vh;
+  padding: 10px;  /* Add inner spacing */
 }
 
 .small-plot {
   height: 70%;
   width: 100%;
   display: block;
+
 }
 
 .data-sources-graph {
@@ -264,6 +410,18 @@
 }
 
 @media (max-width: 768px) {
+  .tweet-form form {
+    grid-template-areas:
+      "tweet"
+      "likes"
+      "retweets"
+      "followers"
+      "submit";
+    grid-template-rows: auto;
+    grid-template-columns: 1fr; /* single column */
+    column-gap: 0;
+  }
+
   .dataset-heading h2 {
     font-size: 2em;
   }

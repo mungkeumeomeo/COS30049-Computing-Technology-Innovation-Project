@@ -4,14 +4,16 @@ Dataset Page
 
 import React, { useEffect, useState, useRef } from "react";
 import Plot from "react-plotly.js";
-import { chartBlueColor, chartGoldColor, mainBackgroundColor, chartTealColor, chartOrangeColor, chartFont } from "./theme";
+import { chartBlueColor, chartGoldColor, mainBackgroundColor, chartTealColor, chartOrangeColor, mainFont } from "./theme";
 import questionIcon from './assets/images/question.png';
+import { Container } from '@mui/material';
 
 // Total number of tweets (to include in the descriptions)
 const tweetsCount = "220,910"
 
 // Dataset page containing visualisations
 export default function Dataset() { 
+  
   const intro = (
     <p className="dataset-intro">This page provides additional visualisation tools for the dataset that was used to train the 
       misinformation detection model. These visualisations are designed to help users gain deeper insights 
@@ -35,16 +37,18 @@ export default function Dataset() {
   )
 
   const datasetPage = (
-    <div className="dataset-page">
-      {intro}
-      {heading}
-      <div className="dataset-graphs">
-        <DataSourcesGraph/>
-        <ClassCountsGraph/>
-        <MetadataGraph/>
-        <NgramsGraph/>
+    <Container component="main" sx={{ mt: 8, mb: 2, flex: 1 }}> {/*text padding for main elements - included top + bottom spacing*/}
+      <div className="dataset-page">
+        {intro}
+        {heading}
+        <div className="dataset-graphs">
+          <DataSourcesGraph/>
+          <ClassCountsGraph/>
+          <MetadataGraph/>
+          <NgramsGraph/>
+        </div>
       </div>
-    </div>
+    </Container>
   )
 
   return datasetPage;
@@ -82,7 +86,7 @@ function DataSourcesGraph() {
     labels: Object.keys(result),
     hole: .4,
     type: 'pie',
-    textFont: chartFont,
+    textFont: mainFont,
     textinfo: "label+percent",
     textposition: "outside",
     automargin: true,
@@ -106,12 +110,12 @@ function DataSourcesGraph() {
           paper_bgcolor: mainBackgroundColor,
           plot_bgcolor: mainBackgroundColor,
           legend: {
-            font: chartFont,
+            font: mainFont,
             xanchor: 'right',
             x: 1.5,
             bgcolor: 'rgba(0, 0, 0, 0)',
           },
-          font: chartFont,
+          font: mainFont,
           margin: { t: 0, b: 0, l: 0, r: 10 }
         }}
         config={{
@@ -180,7 +184,7 @@ function ClassCountsGraph() {
         layout={{
           paper_bgcolor: mainBackgroundColor,
           plot_bgcolor: mainBackgroundColor,
-          font: chartFont,
+          font: mainFont,
           margin: { t: 0, b: 0, l: 30, r: 0},
           xaxis: {
             automargin: true,
@@ -272,7 +276,7 @@ function MetadataGraph() {
         layout={{
           paper_bgcolor: mainBackgroundColor,
           plot_bgcolor: mainBackgroundColor,
-          font: chartFont,
+          font: mainFont,
           margin: { t: 0, b: 0, l: 50, r: 0},
           xaxis: {
             title: {
@@ -472,7 +476,7 @@ function NgramsGraph() {
             tickfont: {size: dynamicFontSize},
             automargin: true,
           },
-          font: chartFont,
+          font: mainFont,
           legend: {
             x: 1,
             xanchor: 'right',
