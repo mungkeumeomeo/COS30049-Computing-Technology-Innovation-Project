@@ -5,6 +5,8 @@ import {
   ListItemText, IconButton, Switch, Snackbar, Alert, CircularProgress, LinearProgress, Divider, Container
 } from '@mui/material';
 import { Menu as MenuIcon, Home as HomeIcon, Info as InfoIcon } from '@mui/icons-material';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 
 //importing other pages
 import Homepage from './Homepage';
@@ -21,6 +23,7 @@ function App() {
   const [darkMode, setHomeDarkMode] = useState(false); //Dark mode toggle
   const [snackbarOpen, setOpenHomeSnackbar] = useState(false); //Feedback snackbar
   const [loading, setHomeLoading] = useState(false); //Shows loading
+  const location = useLocation(); //for transition between pages 
 
   //Styling
   //For Font
@@ -125,12 +128,37 @@ function App() {
       </Drawer>
 
       {/*Main Content*/}
-      <Box sx={{ flex: 1 }}> {/*Box will grow to fill remaining space between footer + header*/}
-        <Routes>
-          <Route path="/" element={<Homepage darkMode={darkMode} loading={loading} setLoading={setHomeLoading} />} /> {/*Home page*/}
-          <Route path="/dataset" element={<Datasetpage />} /> {/*Dataset page*/}
-        </Routes>
-      </Box>
+      {/*Included Animation when routing*/}
+      <AnimatePresence exitBeforeEnter>
+        <Routes location={location} key={location.pathname}>
+          <Route
+          path="/"
+          element={
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.6 }}
+          >
+          <Homepage darkMode={darkMode} loading={loading} setLoading={setHomeLoading} /> {/*Home page*/}
+        </motion.div>
+      }
+    />
+    <Route
+      path="/dataset"
+      element={
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.6 }}
+        >
+          <Datasetpage /> {/*Dataset page*/}
+        </motion.div>
+      }
+    />
+  </Routes>
+</AnimatePresence>
 
       {/*Footer*/}
       <Box
