@@ -33,7 +33,7 @@ const photos = [
   }
 ];
 
-function Homepage() {
+function Homepage({ darkMode }) {
 
   const [loading, setLoading] = useState(false); //Added loading state for circular loading
   const chartFont = { family: 'Newsreader, Baskerville, serif' }; //for font 
@@ -44,12 +44,14 @@ function Homepage() {
   const chartTealColor = rootStyles.getPropertyValue('--chart-teal-color');
   const chartBlueColor = rootStyles.getPropertyValue('--chart-blue-color');
   const chartGoldColor = rootStyles.getPropertyValue('--chart-gold-color');
+  //dark mode 
+  const darkBackgroundColor = '#121212'; // dark mode background
 
   return (
     //Font + Background Styling 
     <Box sx={{ 
       fontFamily: chartFont.family, //Font type
-      bgcolor: mainBackgroundColor, // Page background
+      bgcolor: darkMode ? darkBackgroundColor : mainBackgroundColor, // Page background + Dark mode integrated
       minHeight: '100vh', //Full viewport height
       py: 4       
     }}>
@@ -73,7 +75,7 @@ function Homepage() {
             fontWeight: 'bold'
           }}
           >
-            Misinformation Detector
+            Is it Misinformation?
             </Typography>
             </motion.div>
 
@@ -102,7 +104,7 @@ function Homepage() {
           />
 
         {/*Show Images' Descriptions*/}
-          <Typography sx={{ mt: 1 }}>
+          <Typography sx={{ mt: 1, fontFamily: chartFont.family,}}>
             {photos[0].photo_desc}
           </Typography>
         
@@ -117,7 +119,7 @@ function Homepage() {
         </Box>
 
         {/*Center Tweet Input Form*/}
-        <Box sx={{ flex: '1.5 1 400px', textAlign: 'center' }}> {/*Keeps input form centered*/}
+        <Box sx={{ flex: '1.5 1 400px', textAlign: 'center', alignSelf: 'flex-start' }}> {/*Keeps input form centered*/}
           <TweetForm /> {/*Inserts Tweet form for user input*/}
         </Box>
 
@@ -131,7 +133,7 @@ function Homepage() {
           />
 
         {/*Show Images' Descriptions*/}
-          <Typography sx={{ mt: 1 }}>
+          <Typography sx={{ mt: 1, fontFamily: chartFont.family,}}>
             {photos[1].photo_desc}
           </Typography>
 
@@ -154,7 +156,7 @@ function Homepage() {
           />
 
         {/*Show Images' Descriptions*/}
-          <Typography sx={{ mt: 1 }}>
+          <Typography sx={{ mt: 1, fontFamily: chartFont.family,}}>
             {photos[2].photo_desc}
           </Typography>
 

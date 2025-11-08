@@ -53,10 +53,10 @@ function App() {
 
   //Drawer Feature 
   const drawerContent = (
-    <Box sx={{ width: 250 }} role="presentation" onClick={HomeDrawerToggle(false)} onKeyDown={HomeDrawerToggle(false)}>
+    <Box sx={{ width: 250, fontFamily: chartFont.family }} role="presentation" onClick={HomeDrawerToggle(false)} onKeyDown={HomeDrawerToggle(false)}>
       <List>
         <ListItem button component={Link} to="/">
-          <ListItemIcon><HomeIcon /></ListItemIcon>
+          <ListItemIcon><HomeIcon /></ListItemIcon> 
           <ListItemText primary="Home" />
         </ListItem>
         <ListItem button component={Link} to="/dataset">
@@ -88,7 +88,7 @@ function App() {
 
       {/*Header*/}
       <AppBar position="static"> {/*AppBar controls top navigation bar - static = stays on top, but scrolls w/ content*/}
-        <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1, fontFamily: chartFont.family, color: chartTealColor }}> {/*Container that lays out items horizontally*/}
+        <Toolbar sx={{ flexDirection: 'column', alignItems: 'center', gap: 1, fontFamily: chartFont.family, color: mainBackgroundColor }}> {/*Container that lays out items horizontally*/}
           {/*Menu icon to open drawer*/}
           <IconButton 
           edge="start" 
@@ -107,12 +107,12 @@ function App() {
           gutterBottom 
           sx={{
           fontFamily: chartFont.family, 
-          fontWeight: 'bold'
+          fontWeight: 'bold',
           }}
           >
             Misinformation Detector
           </Typography>
-          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}> {/*Added another container that centers buttons horizontally + added spacing between buttons*/}
+          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 3, fontFamily: chartFont.family, fontWeight: 'bold' }}> {/*Added another container that centers buttons horizontally + added spacing between buttons*/}
             <Button color="inherit" component={Link} to="/">Home</Button> {/*Button for Home page*/}
             <Button color="inherit" component={Link} to="/dataset">Dataset</Button> {/*Button for Dataset page*/}
           </Box>
@@ -127,7 +127,7 @@ function App() {
       {/*Main Content*/}
       <Box sx={{ flex: 1 }}> {/*Box will grow to fill remaining space between footer + header*/}
         <Routes>
-          <Route path="/" element={<Homepage loading={loading} setLoading={setHomeLoading} />} /> {/*Home page*/}
+          <Route path="/" element={<Homepage darkMode={darkMode} loading={loading} setLoading={setHomeLoading} />} /> {/*Home page*/}
           <Route path="/dataset" element={<Datasetpage />} /> {/*Dataset page*/}
         </Routes>
       </Box>
