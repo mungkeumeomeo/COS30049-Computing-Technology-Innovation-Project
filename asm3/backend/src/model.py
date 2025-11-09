@@ -45,12 +45,12 @@ if not (unigram_vectorizer and bigram_vectorizer):
 sentiment_analyzer = SentimentIntensityAnalyzer()
 
 class MisinformationDetectionModel:
-    def __init__(self, model_path=XGBOOST_PATH):
+    def __init__(self, model_path=XGBOOST_PATH, scaler_path=SCALER_PATH):
         if not os.path.exists(model_path):
             self.train()
         else:
             self.model = load_pickle(model_path)
-            self.scaler = load_pickle(SCALER_PATH)
+            self.scaler = load_pickle(scaler_path)
 
     def train(self):
         try:
